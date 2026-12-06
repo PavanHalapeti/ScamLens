@@ -12,7 +12,6 @@ import {
   Moon,
   Search,
   Settings,
-  Shield,
   Sun,
   X,
 } from 'lucide-react';
@@ -739,9 +738,11 @@ export default function App() {
             onClick={() => navigateTo('overview')}
             className="flex items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:outline-blue-600 rounded"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
-              <Shield className="h-4 w-4" aria-hidden="true" />
-            </div>
+            <img
+              src="/scamlens-icon.png"
+              alt="ScamLens logo"
+              className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-slate-200/80 dark:ring-slate-700/80"
+            />
             <div>
               <span className="block font-display text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-none">
                 ScamLens
