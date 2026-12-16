@@ -1,12 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity,
-  BarChart3,
   FileSearch,
   Globe,
-  Layers,
   LayoutDashboard,
-  Lock,
   MailPlus,
   Menu,
   Moon,
@@ -16,14 +12,10 @@ import {
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
-import { CampaignAnalysisPage } from './pages/CampaignAnalysisPage.jsx';
 import { ConnectMailboxPage } from './pages/ConnectMailboxPage.jsx';
 import { EmailInvestigationPage } from './pages/EmailInvestigationPage.jsx';
 import { EmailScannerPage } from './pages/EmailScannerPage.jsx';
-import { LiveMonitoringPage } from './pages/LiveMonitoringPage.jsx';
 import { OverviewPage } from './pages/OverviewPage.jsx';
-import { PrivacyCentrePage } from './pages/PrivacyCentrePage.jsx';
-import { SecurityAnalyticsPage } from './pages/SecurityAnalyticsPage.jsx';
 import { SettingsPage } from './pages/SettingsPage.jsx';
 import { ThreatIntelligencePage } from './pages/ThreatIntelligencePage.jsx';
 import * as api from './services/api.js';
@@ -46,34 +38,27 @@ import {
 } from './utils/batchScanHelpers.js';
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'connect-mailbox', label: 'Connect Mailbox', icon: MailPlus },
-  { id: 'live-monitoring', label: 'Live Monitoring', icon: Activity },
-  { id: 'email-scanner', label: 'Email Scanner', icon: Search },
-  { id: 'email-investigation', label: 'Email Investigation', icon: FileSearch },
-  { id: 'threat-intelligence', label: 'Threat Intelligence', icon: Globe },
-  { id: 'campaign-analysis', label: 'Campaign Analysis', icon: Layers },
-  { id: 'security-analytics', label: 'Security Analytics', icon: BarChart3 },
-  { id: 'privacy-centre', label: 'Privacy Centre', icon: Lock },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'overview', label: 'Home', icon: LayoutDashboard },
+  { id: 'connect-mailbox', label: 'Gmail', icon: MailPlus },
+  { id: 'email-scanner', label: 'Scan Emails', icon: Search },
+  { id: 'email-investigation', label: 'Email Report', icon: FileSearch },
+  { id: 'threat-intelligence', label: 'Link Checker', icon: Globe },
+  { id: 'settings', label: 'Settings & Privacy', icon: Settings },
 ];
 
 const PAGE_TITLES = {
-  overview: 'Overview',
-  'connect-mailbox': 'Connect Mailbox',
-  'live-monitoring': 'Live Monitoring',
-  'email-scanner': 'Email Scanner',
-  'email-investigation': 'Email Investigation',
-  'threat-intelligence': 'Threat Intelligence',
-  'campaign-analysis': 'Campaign Analysis',
-  'security-analytics': 'Security Analytics',
-  'privacy-centre': 'Privacy Centre',
-  settings: 'Settings',
+  overview: 'Home',
+  'connect-mailbox': 'Gmail',
+  'email-scanner': 'Scan Emails',
+  'email-investigation': 'Email Report',
+  'threat-intelligence': 'Link Checker',
+  settings: 'Settings & Privacy',
 };
 
 export default function App() {
   // Strictly React RAM state — ZERO localStorage / sessionStorage / IndexedDB usage.
   const [activePage, setActivePage] = useState('overview');
+  const [scannerTabRequest, setScannerTabRequest] = useState(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [theme, setTheme] = useState('dark');
   const [interfaceMode, setInterfaceMode] = useState('beginner');
@@ -433,9 +418,9 @@ export default function App() {
         if (Array.isArray(res.campaigns)) setSessionCampaigns(res.campaigns);
       }
       await refreshSessionData();
-      showToast(`Batch scan completed: ${totalScanned} email(s) analyzed in RAM.`, 'success');
+      showToast(`Checked ${totalScanned} email(s).`, 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Batch scan failed.', 'error');
+      showToast(err instanceof Error ? err.message : 'Could not check selected emails.', 'error');
     } finally {
       setBatchProgress(null);
     }
@@ -573,19 +558,19 @@ export default function App() {
       await refreshSessionData();
       if (fullScanCancelRef.current) {
         showToast(
-          `Full scan paused after analyzing ${scannedCount.toLocaleString()} of ${unscannedIds.length.toLocaleString()} email(s) in RAM.`,
+          `Paused after checking ${scannedCount.toLocaleString()} of ${unscannedIds.length.toLocaleString()} email(s).`,
           'info'
         );
       } else {
         showToast(
-          `Mailbox scan complete: ${scannedCount.toLocaleString()} email(s) analyzed in RAM${
+          `Finished checking ${scannedCount.toLocaleString()} email(s)${
             failedCount > 0 ? ` (${failedCount} skipped)` : ''
           }.`,
           'success'
         );
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Full mailbox scan failed.', 'error');
+      showToast(err instanceof Error ? err.message : 'Mailbox scan could not finish.', 'error');
     } finally {
       fullScanCancelRef.current = false;
       setFullScanProgress(null);
@@ -601,7 +586,7 @@ export default function App() {
     if (Array.isArray(res.campaigns)) setSessionCampaigns(res.campaigns);
     await refreshSessionData();
     setActivePage('email-investigation');
-    showToast(`Raw email analyzed: ${res.report.risk_score}/100 (${res.report.classification}).`, 'success');
+    showToast(`Email checked: ${res.report.risk_score}/100 (${res.report.classification}).`, 'success');
   };
 
   const handleSelectReport = (report) => {
@@ -619,9 +604,9 @@ export default function App() {
       setSelectedReport(null);
       setMonitorStatus((prev) => (prev ? { ...prev, total_processed: 0, new_emails_detected: 0 } : prev));
       await refreshSessionData();
-      showToast('All temporary scan results, statistics, and campaigns cleared from RAM.', 'success');
+      showToast('All checked email results have been cleared.', 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to clear session data.', 'error');
+      showToast(err instanceof Error ? err.message : 'Could not clear results.', 'error');
     }
   };
 
@@ -654,9 +639,9 @@ export default function App() {
           : prev
       );
       await refreshSessionData();
-      showToast('Gmail disconnected and volatile session memory purged.', 'success');
+      showToast('Gmail disconnected and temporary results cleared.', 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Error disconnecting Gmail.', 'error');
+      showToast(err instanceof Error ? err.message : 'Could not disconnect Gmail.', 'error');
     }
   };
 
@@ -673,7 +658,10 @@ export default function App() {
     }
   };
 
-  const navigateTo = (page) => {
+  const navigateTo = (page, options = {}) => {
+    if (page === 'email-scanner' && options.tab) {
+      setScannerTabRequest({ tab: options.tab, nonce: Date.now() });
+    }
     setActivePage(page);
     setMobileNavOpen(false);
   };
@@ -772,7 +760,7 @@ export default function App() {
                 type="button"
                 onClick={() => navigateTo(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`w-full flex items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`w-full flex items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium ${
                   active
                     ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
@@ -782,9 +770,9 @@ export default function App() {
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">{item.label}</span>
                 </span>
-                {item.id === 'campaign-analysis' && campaigns.length > 0 && (
-                  <span className="font-mono text-xs tabular-nums text-red-600 dark:text-red-400">
-                    {campaigns.length}
+                {item.id === 'email-scanner' && reports.length > 0 && (
+                  <span className="font-mono text-xs tabular-nums text-blue-600 dark:text-blue-400">
+                    {reports.length}
                   </span>
                 )}
               </button>
@@ -807,21 +795,15 @@ export default function App() {
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="hidden sm:inline text-slate-400 dark:text-slate-500 whitespace-nowrap">
-                ScamLens
-              </span>
-              <span className="hidden sm:inline text-slate-300 dark:text-slate-700" aria-hidden="true">
-                /
-              </span>
               <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
-                {PAGE_TITLES[activePage]}
+                {PAGE_TITLES[activePage] || 'Home'}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            {/* Connection & Monitoring Status Text (Zero Static Pills) */}
-            <div className="hidden xl:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+            {/* Simple Connection Status Text */}
+            <div className="hidden lg:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
               <span
                 className={
                   gmailConnected
@@ -829,48 +811,8 @@ export default function App() {
                     : 'text-slate-500 dark:text-slate-400'
                 }
               >
-                {gmailConnected ? `Gmail: ${gmailProfile?.email_address}` : 'Gmail: Disconnected'}
+                {gmailConnected ? `Connected: ${gmailProfile?.email_address}` : 'Gmail not connected'}
               </span>
-              <span aria-hidden="true">·</span>
-              <span
-                className={
-                  monitorStatus?.monitoring_active
-                    ? 'font-medium text-emerald-700 dark:text-emerald-400'
-                    : 'text-slate-500 dark:text-slate-400'
-                }
-              >
-                Monitoring: {monitorStatus?.monitoring_active ? 'Active' : 'Idle'}
-              </span>
-            </div>
-
-            {/* Beginner / Technical Mode Segmented Toggle */}
-            <div
-              role="group"
-              aria-label="Interface detail mode"
-              className="hidden md:inline-flex items-center rounded-lg bg-slate-100 dark:bg-[#0B0F17] border border-slate-200 dark:border-slate-800 p-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => setInterfaceMode('beginner')}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                  interfaceMode === 'beginner'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                Beginner
-              </button>
-              <button
-                type="button"
-                onClick={() => setInterfaceMode('technical')}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                  interfaceMode === 'technical'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                Technical
-              </button>
             </div>
 
             {/* Theme Switcher */}
@@ -893,7 +835,7 @@ export default function App() {
                   : 'bg-blue-600 text-white hover:bg-blue-700'
               }`}
             >
-              {gmailConnected ? 'Mailbox Connected' : 'Connect Gmail'}
+              {gmailConnected ? 'Manage Gmail' : 'Connect Gmail'}
             </button>
           </div>
         </header>
@@ -933,8 +875,8 @@ export default function App() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="font-medium">
                 {fullScanProgress.phase === 'listing'
-                  ? `Indexing mailbox messages (${fullScanProgress.total.toLocaleString()} found so far)...`
-                  : `Scanning all mailbox emails in RAM: ${fullScanProgress.scanned.toLocaleString()} / ${fullScanProgress.total.toLocaleString()} (${computeScanPercent(
+                  ? `Finding emails in your mailbox (${fullScanProgress.total.toLocaleString()} found so far)...`
+                  : `Checking emails: ${fullScanProgress.scanned.toLocaleString()} of ${fullScanProgress.total.toLocaleString()} (${computeScanPercent(
                       fullScanProgress.scanned,
                       fullScanProgress.total
                     )}%)`}
@@ -1002,26 +944,12 @@ export default function App() {
             />
           )}
 
-          {activePage === 'live-monitoring' && (
-            <LiveMonitoringPage
-              monitorStatus={monitorStatus}
-              reports={reports}
-              isSyncing={isSyncing}
-              fullScanProgress={fullScanProgress}
-              onStartMonitoring={handleStartMonitoring}
-              onStopMonitoring={handleStopMonitoring}
-              onSyncNow={handleSyncNow}
-              onScanAllEmails={() => handleScanAllMailboxEmails({ folder: 'all' })}
-              onStopFullScan={handleStopFullScan}
-              onSelectReport={handleSelectReport}
-              onNavigate={navigateTo}
-            />
-          )}
 
           {activePage === 'email-scanner' && (
             <EmailScannerPage
               gmailConnected={gmailConnected}
               reports={reports}
+              campaigns={campaigns}
               gmailEmails={gmailEmails}
               gmailNextPageToken={gmailNextPageToken}
               isLoadingGmail={isLoadingGmail}
@@ -1030,6 +958,7 @@ export default function App() {
               fullScanProgress={fullScanProgress}
               sensitivity={sensitivity}
               folders={folders}
+              tabRequest={scannerTabRequest}
               onLoadGmailEmails={handleLoadGmailEmails}
               onScanGmailEmail={handleScanGmailEmail}
               onScanBatch={handleScanBatch}
@@ -1047,6 +976,7 @@ export default function App() {
               report={selectedReport}
               allReports={reports}
               interfaceMode={interfaceMode}
+              onChangeInterfaceMode={setInterfaceMode}
               onSelectReport={setSelectedReport}
               onNavigate={navigateTo}
             />
@@ -1059,35 +989,11 @@ export default function App() {
             />
           )}
 
-          {activePage === 'campaign-analysis' && (
-            <CampaignAnalysisPage
-              campaigns={campaigns}
-              reports={reports}
-              onSelectReport={handleSelectReport}
-              onNavigate={navigateTo}
-            />
-          )}
-
-          {activePage === 'security-analytics' && (
-            <SecurityAnalyticsPage
-              analytics={analytics}
-              theme={theme}
-              onNavigate={navigateTo}
-            />
-          )}
-
-          {activePage === 'privacy-centre' && (
-            <PrivacyCentrePage
-              analytics={analytics}
-              gmailConnected={gmailConnected}
-              onRequestClearSession={() => setConfirmClearOpen(true)}
-            />
-          )}
-
           {activePage === 'settings' && (
             <SettingsPage
               gmailConnected={gmailConnected}
               gmailEmail={gmailProfile?.email_address || monitorStatus?.gmail_email || null}
+              analytics={analytics}
               theme={theme}
               interfaceMode={interfaceMode}
               folders={folders}
@@ -1115,9 +1021,9 @@ export default function App() {
       {/* Confirmation Dialogs */}
       <ConfirmDialog
         open={confirmClearOpen}
-        title="Clear Temporary Session Data?"
-        description="This removes all scanned email reports, session statistics, and RAM campaign clusters from your current session. Your Gmail messages will NOT be modified or deleted."
-        confirmLabel="Clear Session Data"
+        title="Clear All Checked Results?"
+        description="This removes your scanned email results and reports from this session. Nothing in your Gmail account is deleted or changed."
+        confirmLabel="Clear Results"
         danger
         onConfirm={handleConfirmClearSession}
         onCancel={() => setConfirmClearOpen(false)}
@@ -1125,9 +1031,9 @@ export default function App() {
 
       <ConfirmDialog
         open={confirmDisconnectOpen}
-        title="Disconnect Gmail Account?"
-        description="This stops live email monitoring, revokes this session's in-memory access token, and clears all temporary scan results from RAM."
-        confirmLabel="Disconnect & Purge RAM"
+        title="Disconnect Gmail?"
+        description="This signs out of Gmail in ScamLens and clears your temporary scan results. Your Gmail emails stay untouched."
+        confirmLabel="Disconnect Gmail"
         danger
         onConfirm={handleConfirmDisconnect}
         onCancel={() => setConfirmDisconnectOpen(false)}

@@ -3,6 +3,8 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   FileDown,
   FileSearch,
   Link2,
@@ -11,54 +13,57 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import { formatBytes, formatTimestamp, getRiskMeta } from '../utils/securityHelpers.js';
+import {
+  formatBytes,
+  formatTimestamp,
+  getRiskMeta,
+  getSimpleAuthLabel,
+  getSimpleCategoryLabel,
+} from '../utils/securityHelpers.js';
 import { exportForensicReportPdf } from '../utils/pdfReportExporter.js';
 
 export function EmailInvestigationPage({
   report,
   allReports,
   interfaceMode,
+  onChangeInterfaceMode,
   onSelectReport,
   onNavigate,
 }) {
   const [exported, setExported] = useState(false);
+  const showTechnical = interfaceMode === 'technical';
 
   if (!report) {
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Email Forensic Investigation
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Inspect deep header authentication, defanged URLs, attachment metadata, and explainable scoring evidence.
-          </p>
-        </div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          Email Report
+        </h1>
 
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-10 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300">
             <FileSearch className="h-6 w-6" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100">
-            No Investigation Report Selected
+            No Email Selected Yet
           </h2>
-          <p className="mt-1.5 max-w-md mx-auto text-xs text-slate-500 dark:text-slate-400">
-            Scan an email from your connected Gmail mailbox or paste a raw email in the Email Scanner, then click Investigate.
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Scan an email first, then click View Report.
           </p>
-          <div className="mt-5 flex items-center justify-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
-              onClick={() => onNavigate('email-scanner')}
+              onClick={() => onNavigate('email-scanner', { tab: 'raw' })}
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
             >
-              Open Email Scanner
+              Paste an Email
             </button>
             <button
               type="button"
               onClick={() => onNavigate('connect-mailbox')}
               className="rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
-              Connect Mailbox
+              Connect Gmail
             </button>
           </div>
         </section>
@@ -84,13 +89,9 @@ export function EmailInvestigationPage({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-mono">{report.report_id}</span>
+            <span>{report.source === 'live_gmail' ? 'From Gmail' : 'Pasted Email'}</span>
             <span aria-hidden="true">·</span>
-            <span>{report.source === 'live_gmail' ? 'Live Gmail Scan' : 'Manual Raw EML Scan'}</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{report.processing_time_ms} ms</span>
-            <span aria-hidden="true">·</span>
-            <span>{interfaceMode === 'beginner' ? 'Beginner View' : 'Technical Forensic View'}</span>
+            <span>{formatTimestamp(report.email_overview.received_at || report.analyzed_at)}</span>
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {report.email_overview.subject}
@@ -100,7 +101,7 @@ export function EmailInvestigationPage({
         <div className="flex flex-wrap items-center gap-3">
           {allReports.length > 1 && (
             <select
-              aria-label="Switch active investigation report"
+              aria-label="Switch selected email report"
               value={report.report_id}
               onChange={(e) => {
                 const target = allReports.find((r) => r.report_id === e.target.value);
@@ -128,11 +129,11 @@ export function EmailInvestigationPage({
         </div>
       </div>
 
-      {/* Section A & B: Risk Assessment + Email Overview */}
+      {/* Safety Score + Email Details */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
         <section className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 flex flex-col justify-between">
           <div>
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Explainable Risk Assessment</p>
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Risk Score</p>
             <div className="mt-3 flex items-baseline gap-3">
               <span className={`font-mono text-5xl font-bold tabular-nums ${meta.textClass}`}>
                 {report.risk_score}
@@ -155,29 +156,26 @@ export function EmailInvestigationPage({
               />
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              {report.score_disclaimer}
+            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+              0 = Safe · 100 = High Risk
+            </p>
+
+            <p className="mt-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+              {report.beginner_summary}
             </p>
           </div>
 
-          {/* Separate Metrics: Evidence Strength & Analysis Coverage */}
           <dl className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-4 text-xs">
             <div>
-              <dt className="text-slate-500 dark:text-slate-400">Evidence Strength</dt>
-              <dd className="mt-1 font-semibold text-slate-900 dark:text-slate-100">{report.evidence_strength}</dd>
-              <dd className="mt-0.5 text-slate-500 dark:text-slate-400 leading-snug">
-                {report.evidence_strength_note}
+              <dt className="text-slate-500 dark:text-slate-400">Checks Completed</dt>
+              <dd className="mt-1 font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                {report.coverage_summary.completed} of {report.coverage_summary.total_modules} checks
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500 dark:text-slate-400">Analysis Coverage</dt>
-              <dd className="mt-1 font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                {report.analysis_coverage_pct}% ({report.coverage_summary.completed}/{report.coverage_summary.total_modules} modules)
-              </dd>
-              <dd className="mt-0.5 text-slate-500 dark:text-slate-400 leading-snug">
-                {report.incomplete_analysis
-                  ? `Incomplete: ${report.coverage_summary.unavailable} unavailable, ${report.coverage_summary.failed} failed (not penalized as fraud).`
-                  : 'All 11 detection modules completed cleanly.'}
+              <dt className="text-slate-500 dark:text-slate-400">Clue Strength</dt>
+              <dd className="mt-1 font-semibold text-slate-900 dark:text-slate-100">
+                {report.evidence.length === 0 ? 'No issues found' : `${report.evidence.length} clue(s) spotted`}
               </dd>
             </div>
           </dl>
@@ -185,10 +183,10 @@ export function EmailInvestigationPage({
 
         <section className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 space-y-5">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Email Overview</h2>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Email Details</h2>
             <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 text-xs">
               <div>
-                <dt className="text-slate-500 dark:text-slate-400">Sender</dt>
+                <dt className="text-slate-500 dark:text-slate-400">From</dt>
                 <dd className="mt-0.5 font-mono text-slate-900 dark:text-slate-100 break-all">
                   {report.email_overview.sender_display_name
                     ? `${report.email_overview.sender_display_name} <${report.email_overview.sender}>`
@@ -196,19 +194,19 @@ export function EmailInvestigationPage({
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500 dark:text-slate-400">Reply-To</dt>
+                <dt className="text-slate-500 dark:text-slate-400">Replies Go To</dt>
                 <dd className="mt-0.5 font-mono text-slate-900 dark:text-slate-100 break-all">
-                  {report.email_overview.reply_to || 'Same as sender / Not specified'}
+                  {report.email_overview.reply_to || 'Same as sender'}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500 dark:text-slate-400">Recipient</dt>
+                <dt className="text-slate-500 dark:text-slate-400">To</dt>
                 <dd className="mt-0.5 font-mono text-slate-900 dark:text-slate-100 break-all">
-                  {report.email_overview.recipient || 'Not specified'}
+                  {report.email_overview.recipient || 'Not listed'}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500 dark:text-slate-400">Received Date</dt>
+                <dt className="text-slate-500 dark:text-slate-400">Received</dt>
                 <dd className="mt-0.5 font-mono tabular-nums text-slate-900 dark:text-slate-100">
                   {formatTimestamp(report.email_overview.received_at)}
                 </dd>
@@ -216,16 +214,10 @@ export function EmailInvestigationPage({
             </dl>
           </div>
 
-          {/* 6-Category Weighted Score Breakdown */}
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Weighted Score Breakdown (100 pts)
-              </h2>
-              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                {report.duplicates_merged} duplicate signal(s) merged
-              </span>
-            </div>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Why This Score Was Given
+            </h2>
 
             <div className="mt-3 space-y-2.5">
               {report.score_breakdown.map((cat) => {
@@ -233,7 +225,9 @@ export function EmailInvestigationPage({
                 return (
                   <div key={cat.category_key}>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-700 dark:text-slate-300">{cat.category_label}</span>
+                      <span className="text-slate-700 dark:text-slate-300">
+                        {getSimpleCategoryLabel(cat.category_key, cat.category_label)}
+                      </span>
                       <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                         {cat.score} / {cat.max_score}
                       </span>
@@ -254,67 +248,51 @@ export function EmailInvestigationPage({
                 );
               })}
             </div>
-
-            {report.corroboration_adjustment ? (
-              <p className="mt-3 text-xs text-amber-700 dark:text-amber-400">
-                {report.corroboration_reason}
-              </p>
-            ) : null}
           </div>
         </section>
       </div>
 
-      {/* Section F & G: Explanation Engine & Recommended Actions */}
+      {/* Clues Found + What You Should Do */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Explanation Engine ({interfaceMode === 'beginner' ? 'Plain-Language Summary' : 'Technical Assessment'})
+            Warning Signs Found ({report.evidence.length})
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            {interfaceMode === 'beginner' ? report.beginner_summary : report.technical_summary}
-          </p>
-
-          <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Detected Evidence ({report.evidence.length})
-            </h3>
-            {report.evidence.length === 0 ? (
-              <p className="mt-2 text-sm text-emerald-700 dark:text-emerald-400">
-                No suspicious signatures or failed checks were detected in the inspected fields.
-              </p>
-            ) : (
-              <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
-                {report.evidence.map((ev) => (
-                  <div key={ev.id} className="py-3 first:pt-0 last:pb-0">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{ev.title}</p>
-                      <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
-                        <span className="capitalize text-slate-500 dark:text-slate-400">{ev.severity}</span>
-                        <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-                        <span className={ev.points > 0 ? 'font-semibold text-red-700 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}>
-                          +{ev.points} pts
-                        </span>
-                      </div>
+          {report.evidence.length === 0 ? (
+            <p className="mt-3 text-sm text-emerald-700 dark:text-emerald-400">
+              No suspicious patterns or fake links were spotted in this email.
+            </p>
+          ) : (
+            <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+              {report.evidence.map((ev) => (
+                <div key={ev.id} className="py-3.5 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{ev.title}</p>
+                    <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
+                      <span className="capitalize text-slate-500 dark:text-slate-400">{ev.severity}</span>
+                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+                      <span className={ev.points > 0 ? 'font-semibold text-red-700 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}>
+                        +{ev.points} pts
+                      </span>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                      {interfaceMode === 'beginner' ? ev.beginner_explanation : ev.technical_detail}
-                    </p>
-                    {interfaceMode === 'technical' && (
-                      <p className="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-500">
-                        Module: {ev.module} · Key: {ev.dedup_key}
-                        {ev.corroborated_by.length > 1 ? ` · Corroborated by: ${ev.corroborated_by.join(', ')}` : ''}
-                      </p>
-                    )}
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    {showTechnical ? ev.technical_detail : ev.beginner_explanation}
+                  </p>
+                  {showTechnical && (
+                    <p className="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-500">
+                      Rule: {ev.module} · Key: {ev.dedup_key}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 space-y-6">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Recommended Actions</h2>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">What You Should Do</h2>
             <ul className="mt-3 space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
               {report.recommendations.map((rec, i) => (
                 <li key={i} className="flex items-start gap-2.5">
@@ -325,10 +303,9 @@ export function EmailInvestigationPage({
             </ul>
           </div>
 
-          {/* SPF / DKIM / DMARC Authentication Summary */}
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Email Authentication (SPF, DKIM, DMARC)
+              Sender Verification Checks
             </h2>
             <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
               {report.auth_checks.map((chk) => {
@@ -338,18 +315,24 @@ export function EmailInvestigationPage({
                     : chk.status === 'fail' || chk.status === 'softfail'
                     ? 'text-red-700 dark:text-red-400'
                     : 'text-slate-500 dark:text-slate-400';
+                const statusText =
+                  chk.status === 'pass'
+                    ? 'Passed'
+                    : chk.status === 'fail' || chk.status === 'softfail'
+                    ? 'Failed'
+                    : 'Not available';
                 return (
                   <div key={chk.mechanism} className="py-2.5 first:pt-0 last:pb-0">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
-                        {chk.mechanism}
+                    <div className="flex items-center justify-between text-xs gap-2">
+                      <span className="font-semibold text-slate-900 dark:text-slate-100">
+                        {getSimpleAuthLabel(chk.mechanism)}
                       </span>
-                      <span className={`font-mono font-semibold uppercase ${statusColor}`}>
-                        {chk.status}
+                      <span className={`font-semibold whitespace-nowrap ${statusColor}`}>
+                        {statusText}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                      {interfaceMode === 'beginner' ? chk.beginner_note : chk.detail}
+                      {showTechnical ? chk.detail : chk.beginner_note}
                     </p>
                   </div>
                 );
@@ -359,33 +342,29 @@ export function EmailInvestigationPage({
         </section>
       </div>
 
-      {/* Section D: URL Investigation (Safe Defanged Preview) */}
+      {/* Links Inside This Email */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <Link2 className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              URL Investigation ({report.urls.length})
+              Links Inside This Email ({report.urls.length})
             </h2>
           </div>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            All URLs are defanged and never auto-opened
-          </span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">Disabled for safety</span>
         </div>
 
         {report.urls.length === 0 ? (
-          <p className="p-5 text-xs text-slate-500 dark:text-slate-400">
-            No external HTTP/HTTPS links were extracted from this email.
-          </p>
+          <p className="p-5 text-xs text-slate-500 dark:text-slate-400">No links found.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 dark:border-slate-800 font-semibold text-slate-500 dark:text-slate-400">
                 <tr>
-                  <th className="px-5 py-3">Displayed Link Text</th>
-                  <th className="px-5 py-3">Destination Domain</th>
-                  <th className="px-5 py-3">Safe Defanged Preview</th>
-                  <th className="px-5 py-3">Reputation &amp; Findings</th>
+                  <th className="px-5 py-3">Link Text</th>
+                  <th className="px-5 py-3">Website Domain</th>
+                  <th className="px-5 py-3">Disabled Web Address</th>
+                  <th className="px-5 py-3">Safety Check</th>
                   <th className="px-5 py-3 text-right">Risk</th>
                 </tr>
               </thead>
@@ -407,7 +386,6 @@ export function EmailInvestigationPage({
                       </td>
                       <td className="px-5 py-3 text-slate-600 dark:text-slate-400">
                         <p className="font-medium text-slate-800 dark:text-slate-200">{u.reputation_status}</p>
-                        <p className="text-[11px] text-slate-500">Source: {u.reputation_source}</p>
                         {u.findings.length > 0 && (
                           <p className="mt-1 text-red-700 dark:text-red-400">{u.findings.join(' ')}</p>
                         )}
@@ -424,21 +402,21 @@ export function EmailInvestigationPage({
         )}
       </section>
 
-      {/* Attachments & QR Findings */}
+      {/* Attachments & QR Codes */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <Paperclip className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Attachment Metadata Analysis ({report.attachments.length})
+                Attached Files ({report.attachments.length})
               </h2>
             </div>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">Never executed or opened</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">Never opened</span>
           </div>
 
           {report.attachments.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">No attachments present on this email.</p>
+            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">No files attached.</p>
           ) : (
             <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
               {report.attachments.map((att, i) => (
@@ -448,7 +426,7 @@ export function EmailInvestigationPage({
                     <span className="font-semibold text-slate-600 dark:text-slate-300">{att.risk_level}</span>
                   </div>
                   <p className="mt-1 font-mono text-slate-500 dark:text-slate-400">
-                    {att.mime_type} · {formatBytes(att.size_bytes)} · Ext: {att.extension}
+                    {formatBytes(att.size_bytes)} · {att.extension || att.mime_type}
                   </p>
                   {att.warnings.length > 0 && (
                     <p className="mt-1 text-red-700 dark:text-red-400">{att.warnings.join(' ')}</p>
@@ -464,15 +442,13 @@ export function EmailInvestigationPage({
             <div className="flex items-center gap-2">
               <QrCode className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                QR Phishing (&ldquo;Quishing&rdquo;) Findings ({report.qr_findings.length})
+                QR Code Warnings ({report.qr_findings.length})
               </h2>
             </div>
           </div>
 
           {report.qr_findings.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              No embedded QR code phishing indicators detected in this message.
-            </p>
+            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">No QR code warnings.</p>
           ) : (
             <div className="mt-3 space-y-3 text-xs">
               {report.qr_findings.map((q, i) => (
@@ -484,7 +460,7 @@ export function EmailInvestigationPage({
                   <p className="text-slate-600 dark:text-slate-400">{q.explanation}</p>
                   {q.defanged_destination && (
                     <p className="font-mono text-slate-800 dark:text-slate-200 break-all">
-                      Destination: {q.defanged_destination}
+                      Points to: {q.defanged_destination}
                     </p>
                   )}
                 </div>
@@ -494,61 +470,72 @@ export function EmailInvestigationPage({
         </section>
       </div>
 
-      {/* Section E: Technical Forensics & Module Telemetry (Expanded in Technical Mode) */}
-      {interfaceMode === 'technical' && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <section className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Selected Technical Email Headers
-            </h2>
-            {Object.keys(report.selected_headers || {}).length === 0 ? (
-              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                No raw RFC-2822 technical headers were available on this copy.
-              </p>
-            ) : (
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-left text-xs font-mono">
-                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                    {Object.entries(report.selected_headers).map(([k, v]) => (
-                      <tr key={k}>
-                        <td className="py-2 pr-4 font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap align-top">
-                          {k}
-                        </td>
-                        <td className="py-2 text-slate-900 dark:text-slate-200 break-all">{v}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+      {/* Optional Collapsible Technical Details */}
+      <div className="pt-1">
+        <button
+          type="button"
+          onClick={() => onChangeInterfaceMode?.(showTechnical ? 'beginner' : 'technical')}
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+        >
+          {showTechnical ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          {showTechnical ? 'Hide Technical Details' : 'Show Technical Details'}
+        </button>
 
-          <section className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Python Agent Module Execution ({report.module_statuses.length})
-            </h2>
-            <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-800 text-xs">
-              {report.module_statuses.map((m) => (
-                <div key={m.module_name} className="flex items-center justify-between py-2">
-                  <div>
-                    <p className="font-mono text-slate-900 dark:text-slate-100">{m.module_name}</p>
-                    {m.error_message && (
-                      <p className="text-red-600 dark:text-red-400 flex items-center gap-1 mt-0.5">
-                        <AlertTriangle className="h-3 w-3" /> {m.error_message}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2 font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                    <span className="capitalize">{m.status}</span>
-                    <span>·</span>
-                    <span>{m.duration_ms}ms</span>
-                  </div>
+        {showTechnical && (
+          <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <section className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Email Routing Headers
+              </h2>
+              {Object.keys(report.selected_headers || {}).length === 0 ? (
+                <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                  No raw email headers were included with this message.
+                </p>
+              ) : (
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full text-left text-xs font-mono">
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                      {Object.entries(report.selected_headers).map(([k, v]) => (
+                        <tr key={k}>
+                          <td className="py-2 pr-4 font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap align-top">
+                            {k}
+                          </td>
+                          <td className="py-2 text-slate-900 dark:text-slate-200 break-all">{v}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
+              )}
+            </section>
+
+            <section className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-5">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Checks Run ({report.module_statuses.length})
+              </h2>
+              <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+                {report.module_statuses.map((m) => (
+                  <div key={m.module_name} className="flex items-center justify-between py-2">
+                    <div>
+                      <p className="font-mono text-slate-900 dark:text-slate-100">{m.module_name}</p>
+                      {m.error_message && (
+                        <p className="text-red-600 dark:text-red-400 flex items-center gap-1 mt-0.5">
+                          <AlertTriangle className="h-3 w-3" /> {m.error_message}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                      <span className="capitalize">{m.status}</span>
+                      <span>·</span>
+                      <span>{m.duration_ms}ms</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

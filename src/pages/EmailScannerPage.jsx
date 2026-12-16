@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   FileText,
+  Layers,
   Mail,
   MailPlus,
   Play,
@@ -15,6 +16,7 @@ import { filterReports, formatTimestamp, getRiskMeta } from '../utils/securityHe
 export function EmailScannerPage({
   gmailConnected,
   reports,
+  campaigns = [],
   gmailEmails,
   gmailNextPageToken,
   isLoadingGmail,
@@ -22,6 +24,7 @@ export function EmailScannerPage({
   batchProgress,
   fullScanProgress,
   folders,
+  tabRequest,
   onLoadGmailEmails,
   onScanGmailEmail,
   onScanBatch,
@@ -32,7 +35,7 @@ export function EmailScannerPage({
   onRequestClearSession,
   onNavigate,
 }) {
-  const [activeTab, setActiveTab] = useState(gmailConnected ? 'gmail' : 'session');
+  const [activeTab, setActiveTab] = useState(gmailConnected ? 'gmail' : 'raw');
   const [gmailQuery, setGmailQuery] = useState('');
   const [gmailFolder, setGmailFolder] = useState(folders);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -41,15 +44,19 @@ export function EmailScannerPage({
   const [searchQuery, setSearchQuery] = useState('');
   const [senderFilter, setSenderFilter] = useState('');
   const [riskFilter, setRiskFilter] = useState('all');
-  const [categoryFilter, setCategoryFilter] = useState('all');
-  const [dateFrom, setDateFrom] = useState('');
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
-  // Raw EML scanner state
+  // Paste-an-email state
   const [rawEml, setRawEml] = useState('');
   const [rawError, setRawError] = useState(null);
   const [isScanningRaw, setIsScanningRaw] = useState(false);
+
+  useEffect(() => {
+    if (tabRequest?.tab) {
+      setActiveTab(tabRequest.tab);
+    }
+  }, [tabRequest]);
 
   const filteredReports = useMemo(
     () =>
@@ -57,10 +64,10 @@ export function EmailScannerPage({
         query: searchQuery,
         sender: senderFilter,
         risk: riskFilter,
-        category: categoryFilter,
-        dateFrom,
+        category: 'all',
+        dateFrom: '',
       }),
-    [reports, searchQuery, senderFilter, riskFilter, categoryFilter, dateFrom]
+    [reports, searchQuery, senderFilter, riskFilter]
   );
 
   const totalPages = Math.max(1, Math.ceil(filteredReports.length / pageSize));
@@ -74,7 +81,7 @@ export function EmailScannerPage({
     e.preventDefault();
     setRawError(null);
     if (rawEml.trim().length < 10) {
-      setRawError('Paste a raw email message including headers or body text (minimum 10 characters).');
+      setRawError('Please paste an email or message (at least 10 characters).');
       return;
     }
     setIsScanningRaw(true);
@@ -82,7 +89,7 @@ export function EmailScannerPage({
       await onScanRawEmail(rawEml);
       setRawEml('');
     } catch (err) {
-      setRawError(err instanceof Error ? err.message : 'Raw email scan failed.');
+      setRawError(err instanceof Error ? err.message : 'Could not check that email.');
     } finally {
       setIsScanningRaw(false);
     }
@@ -91,27 +98,22 @@ export function EmailScannerPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Email Scanner
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Scan messages from your connected Gmail mailbox or inspect raw RFC-2822 EML headers and content in RAM.
-          </p>
-        </div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          Scan Emails
+        </h1>
 
-        <div className="flex items-center gap-2">
-          <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-1">
             <button
               type="button"
-              onClick={() => setActiveTab('session')}
+              onClick={() => setActiveTab('raw')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                activeTab === 'session'
+                activeTab === 'raw'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
-              Session Results ({reports.length})
+              Paste an Email
             </button>
             <button
               type="button"
@@ -122,19 +124,32 @@ export function EmailScannerPage({
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
-              Gmail Mailbox
+              Gmail Inbox
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('raw')}
+              onClick={() => setActiveTab('session')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                activeTab === 'raw'
+                activeTab === 'session'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
-              Raw Email / EML
+              Results ({reports.length})
             </button>
+            {campaigns.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('campaigns')}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  activeTab === 'campaigns'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                }`}
+              >
+                Scam Groups ({campaigns.length})
+              </button>
+            )}
           </div>
 
           {reports.length > 0 && (
@@ -144,13 +159,13 @@ export function EmailScannerPage({
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Clear Session
+              Clear Results
             </button>
           )}
         </div>
       </div>
 
-      {/* TAB 1: GMAIL MAILBOX BROWSER */}
+      {/* TAB 1: GMAIL MAILBOX */}
       {activeTab === 'gmail' && (
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden">
           {!gmailConnected ? (
@@ -159,26 +174,26 @@ export function EmailScannerPage({
                 <Mail className="h-5 w-5" aria-hidden="true" />
               </div>
               <h2 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
-                Connect Your Gmail ID to Browse &amp; Scan Mail
+                Gmail Not Connected
               </h2>
-              <p className="mt-1.5 max-w-md mx-auto text-xs text-slate-500 dark:text-slate-400">
-                Once connected with read-only permissions, you can search your Inbox or Spam folder and scan selected emails on demand.
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Sign in with read-only access to browse your inbox.
               </p>
-              <div className="mt-5 flex items-center justify-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={() => onNavigate('connect-mailbox')}
                   className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
                 >
                   <MailPlus className="h-4 w-4" aria-hidden="true" />
-                  Connect Mailbox
+                  Connect Gmail
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('raw')}
                   className="rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                 >
-                  Paste Raw Email Instead
+                  Paste an Email Instead
                 </button>
               </div>
             </div>
@@ -194,7 +209,7 @@ export function EmailScannerPage({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') onLoadGmailEmails({ q: gmailQuery, folder: gmailFolder, pageToken: null });
                     }}
-                    placeholder="Search Gmail (e.g. from:paypal, has:attachment, invoice)..."
+                    placeholder="Search your emails (sender, word, or topic)..."
                     aria-label="Search connected Gmail mailbox"
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] pl-9 pr-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
                   />
@@ -212,7 +227,7 @@ export function EmailScannerPage({
                 >
                   <option value="inbox">Inbox</option>
                   <option value="spam">Spam</option>
-                  <option value="all">All Accessible Mail</option>
+                  <option value="all">Inbox &amp; Spam</option>
                 </select>
 
                 <button
@@ -222,7 +237,7 @@ export function EmailScannerPage({
                   className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
                 >
                   <RefreshCw className={`h-4 w-4 ${isLoadingGmail ? 'animate-spin' : ''}`} aria-hidden="true" />
-                  Fetch Emails
+                  Load Emails
                 </button>
 
                 {fullScanProgress ? (
@@ -231,7 +246,7 @@ export function EmailScannerPage({
                     onClick={onStopFullScan}
                     className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-amber-700 transition-colors whitespace-nowrap"
                   >
-                    Stop Full Scan
+                    Stop Scan
                   </button>
                 ) : (
                   <button
@@ -241,7 +256,7 @@ export function EmailScannerPage({
                     className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors disabled:opacity-50 whitespace-nowrap"
                   >
                     <Play className="h-4 w-4" aria-hidden="true" />
-                    Scan All Mail
+                    Scan All Emails
                   </button>
                 )}
 
@@ -263,9 +278,9 @@ export function EmailScannerPage({
 
               {batchProgress && (
                 <div className="px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-200 dark:border-blue-900/50 text-xs text-blue-800 dark:text-blue-300 flex items-center justify-between">
-                  <span>Analyzing batch with Python Security Agent in RAM...</span>
+                  <span>Checking selected emails...</span>
                   <span className="font-mono tabular-nums">
-                    {batchProgress.current} / {batchProgress.total}
+                    {batchProgress.current} of {batchProgress.total}
                   </span>
                 </div>
               )}
@@ -273,8 +288,8 @@ export function EmailScannerPage({
               {gmailEmails.length === 0 ? (
                 <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
                   {isLoadingGmail
-                    ? 'Fetching email metadata from Gmail...'
-                    : 'Click "Fetch Emails" to load recent messages from your connected Gmail mailbox.'}
+                    ? 'Loading emails...'
+                    : 'Click Load Emails or Scan All Emails above.'}
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -284,10 +299,10 @@ export function EmailScannerPage({
                         <th className="px-4 py-3 w-10">
                           <span className="sr-only">Select</span>
                         </th>
-                        <th className="px-4 py-3">Sender</th>
+                        <th className="px-4 py-3">From</th>
                         <th className="px-4 py-3">Subject</th>
-                        <th className="px-4 py-3">Received</th>
-                        <th className="px-4 py-3 text-right">Status / Score</th>
+                        <th className="px-4 py-3">Date</th>
+                        <th className="px-4 py-3 text-right">Result</th>
                         <th className="px-4 py-3 text-right">Action</th>
                       </tr>
                     </thead>
@@ -322,7 +337,7 @@ export function EmailScannerPage({
                                   {matchingReport.risk_score}/100 · {matchingReport.classification}
                                 </span>
                               ) : (
-                                <span className="text-xs text-slate-500 dark:text-slate-400">Not scanned</span>
+                                <span className="text-xs text-slate-500 dark:text-slate-400">Not checked</span>
                               )}
                             </td>
                             <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -332,7 +347,7 @@ export function EmailScannerPage({
                                   onClick={() => onSelectReport(matchingReport)}
                                   className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                                 >
-                                  Investigate
+                                  View Report
                                 </button>
                               ) : (
                                 <button
@@ -341,7 +356,7 @@ export function EmailScannerPage({
                                   disabled={scanningMessageId === em.message_id}
                                   className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
                                 >
-                                  {scanningMessageId === em.message_id ? 'Scanning...' : 'Scan Email'}
+                                  {scanningMessageId === em.message_id ? 'Checking...' : 'Check Email'}
                                 </button>
                               )}
                             </td>
@@ -361,7 +376,7 @@ export function EmailScannerPage({
                     disabled={isLoadingGmail}
                     className="rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
-                    Load Next Page
+                    Load More Emails
                   </button>
                 </div>
               )}
@@ -370,32 +385,27 @@ export function EmailScannerPage({
         </section>
       )}
 
-      {/* TAB 2: RAW EMAIL / EML INSPECTOR */}
+      {/* TAB 2: PASTE AN EMAIL */}
       {activeTab === 'raw' && (
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6">
-          <div className="flex items-start gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
-            <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0" aria-hidden="true" />
-            <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Analyze Raw Email / RFC-2822 EML
-              </h2>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Paste raw headers and email content from Gmail (&ldquo;Show original&rdquo;) to run all 11 Python Security Agent modules strictly in RAM without connecting an account.
-              </p>
-            </div>
+          <div className="flex items-center gap-2.5 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              Paste an Email to Check
+            </h2>
           </div>
 
           <form onSubmit={handleRawSubmit} className="mt-4 space-y-4">
             <div>
               <label htmlFor="raw-eml-input" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Raw Email Source (Headers + Body)
+                Email Text or Original Message
               </label>
               <textarea
                 id="raw-eml-input"
                 rows={10}
                 value={rawEml}
                 onChange={(e) => setRawEml(e.target.value)}
-                placeholder={'From: Security Team <alerts@example.org>\nReply-To: verify@other-domain.xyz\nSubject: Urgent Account Verification Required\nAuthentication-Results: mx.google.com; spf=fail; dkim=fail; dmarc=fail\n\nPaste email body here...'}
+                placeholder={'From: Security Team <alerts@example.org>\nSubject: Urgent Account Verification Required\n\nPaste the email text here...'}
                 className="mt-1.5 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] p-3 font-mono text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
             </div>
@@ -406,27 +416,24 @@ export function EmailScannerPage({
               </p>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Processed strictly in volatile memory. Links are never opened and attachments are never executed.
-              </p>
+            <div className="flex justify-end">
               <button
                 type="submit"
                 disabled={isScanningRaw}
                 className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors whitespace-nowrap"
               >
                 <Play className="h-4 w-4" aria-hidden="true" />
-                {isScanningRaw ? 'Running Python Security Agent...' : 'Run Forensic Scan'}
+                {isScanningRaw ? 'Checking...' : 'Check This Email'}
               </button>
             </div>
           </form>
         </section>
       )}
 
-      {/* TAB 3: SESSION SCAN RESULTS WITH FULL FILTERS */}
+      {/* TAB 3: CHECKED RESULTS */}
       {activeTab === 'session' && (
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden">
-          <div className="grid grid-cols-1 gap-3 p-4 border-b border-slate-200 dark:border-slate-800 md:grid-cols-5">
+          <div className="grid grid-cols-1 gap-3 p-4 border-b border-slate-200 dark:border-slate-800 md:grid-cols-3">
             <input
               type="text"
               value={searchQuery}
@@ -434,8 +441,8 @@ export function EmailScannerPage({
                 setSearchQuery(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search subject or reason..."
-              aria-label="Search scanned emails"
+              placeholder="Search by subject or clue..."
+              aria-label="Search checked emails"
               className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
             />
             <input
@@ -445,12 +452,12 @@ export function EmailScannerPage({
                 setSenderFilter(e.target.value);
                 setPage(1);
               }}
-              placeholder="Filter by sender..."
+              placeholder="Filter by sender email..."
               aria-label="Filter by sender"
               className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
             />
             <select
-              aria-label="Filter by risk classification"
+              aria-label="Filter by safety result"
               value={riskFilter}
               onChange={(e) => {
                 setRiskFilter(e.target.value);
@@ -462,48 +469,21 @@ export function EmailScannerPage({
               <option value="High Risk">High Risk (70–100)</option>
               <option value="Suspicious">Suspicious (40–69)</option>
               <option value="Caution">Caution (20–39)</option>
-              <option value="Low Risk">Low Risk (0–19)</option>
+              <option value="Low Risk">Low Risk / Safe (0–19)</option>
             </select>
-            <select
-              aria-label="Filter by detection category"
-              value={categoryFilter}
-              onChange={(e) => {
-                setCategoryFilter(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
-            >
-              <option value="all">All Detection Categories</option>
-              <option value="sender_domain">Sender &amp; Domain</option>
-              <option value="url_destination">URL &amp; Destination</option>
-              <option value="auth_headers">Auth &amp; Headers</option>
-              <option value="social_engineering">Social Engineering</option>
-              <option value="brand_impersonation">Brand Impersonation</option>
-              <option value="attachments_qr">Attachments &amp; QR</option>
-            </select>
-            <input
-              type="date"
-              aria-label="Filter from date"
-              value={dateFrom}
-              onChange={(e) => {
-                setDateFrom(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F17] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
-            />
           </div>
 
           {pagedReports.length === 0 ? (
             <div className="p-10 text-center">
               <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
                 {reports.length === 0
-                  ? 'No scanned emails in this session yet'
-                  : 'No scanned emails match your active filters'}
+                  ? 'No emails checked yet'
+                  : 'No emails match your search'}
               </p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {reports.length === 0
-                  ? 'Connect your Gmail mailbox or switch to Raw Email / EML to run a forensic scan.'
-                  : 'Try clearing one or more filter controls above.'}
+                  ? 'Switch to "Paste an Email" or "Gmail Inbox" above to check your first email.'
+                  : 'Try clearing your search or risk filter.'}
               </p>
             </div>
           ) : (
@@ -512,13 +492,13 @@ export function EmailScannerPage({
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
                     <tr>
-                      <th className="px-5 py-3">Sender</th>
+                      <th className="px-5 py-3">From</th>
                       <th className="px-5 py-3">Subject</th>
-                      <th className="px-5 py-3">Received</th>
-                      <th className="px-5 py-3 text-right">Risk Score</th>
-                      <th className="px-5 py-3">Classification</th>
-                      <th className="px-5 py-3">Main Detection Reason</th>
-                      <th className="px-5 py-3 text-right">Action</th>
+                      <th className="px-5 py-3">Date</th>
+                      <th className="px-5 py-3 text-right">Score</th>
+                      <th className="px-5 py-3">Result</th>
+                      <th className="px-5 py-3">Main Clue</th>
+                      <th className="px-5 py-3 text-right">Details</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -557,7 +537,7 @@ export function EmailScannerPage({
                               onClick={() => onSelectReport(r)}
                               className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                             >
-                              Investigate
+                              View Report
                             </button>
                           </td>
                         </tr>
@@ -596,6 +576,91 @@ export function EmailScannerPage({
             </>
           )}
         </section>
+      )}
+
+      {/* TAB 4: REPEATED SCAM GROUPS (only when matched) */}
+      {activeTab === 'campaigns' && (
+        <div className="space-y-4">
+          {campaigns.length === 0 ? (
+            <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-10 text-center">
+              <Layers className="mx-auto h-6 w-6 text-slate-400" aria-hidden="true" />
+              <p className="mt-3 text-sm font-medium text-slate-900 dark:text-slate-100">
+                No repeated scam groups found yet
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                When two or more suspicious emails share the same sender domain, links, or trick, they are grouped here.
+              </p>
+            </section>
+          ) : (
+            campaigns.map((cmp) => {
+              const meta = getRiskMeta(cmp.peak_risk_score);
+              return (
+                <section
+                  key={cmp.campaign_id}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {cmp.email_count} related emails
+                      </p>
+                      <h2 className="mt-0.5 text-base font-bold text-slate-900 dark:text-slate-100">{cmp.name}</h2>
+                    </div>
+                    <div className="text-right">
+                      <p className={`inline-flex items-center gap-1.5 text-sm font-bold ${meta.textClass}`}>
+                        <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                        {cmp.combined_threat_assessment}
+                      </p>
+                      <p className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                        Highest score: {cmp.peak_risk_score}/100
+                      </p>
+                    </div>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="border-b border-slate-200 dark:border-slate-800 font-semibold text-slate-500 dark:text-slate-400">
+                        <tr>
+                          <th className="px-6 py-3">From</th>
+                          <th className="px-6 py-3">Subject</th>
+                          <th className="px-6 py-3 text-right">Score</th>
+                          <th className="px-6 py-3">Result</th>
+                          <th className="px-6 py-3 text-right">Details</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                        {cmp.related_reports.map((rel) => {
+                          const rMeta = getRiskMeta(rel.risk_score);
+                          const fullReport = reports.find((r) => r.report_id === rel.report_id);
+                          return (
+                            <tr key={rel.report_id}>
+                              <td className="px-6 py-3 font-mono text-slate-700 dark:text-slate-300">{rel.sender}</td>
+                              <td className="px-6 py-3 text-slate-900 dark:text-slate-100">{rel.subject}</td>
+                              <td className={`px-6 py-3 text-right font-mono font-semibold tabular-nums ${rMeta.textClass}`}>
+                                {rel.risk_score}/100
+                              </td>
+                              <td className={`px-6 py-3 font-semibold ${rMeta.textClass}`}>{rel.classification}</td>
+                              <td className="px-6 py-3 text-right">
+                                {fullReport && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onSelectReport(fullReport)}
+                                    className="font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                                  >
+                                    View Report
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              );
+            })
+          )}
+        </div>
       )}
     </div>
   );

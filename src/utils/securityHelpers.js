@@ -120,3 +120,27 @@ export function formatReportForClipboard(report) {
   ];
   return lines.join('\n');
 }
+
+const SIMPLE_CATEGORY_LABELS = {
+  sender_domain: 'Sender & Address Trust',
+  url_destination: 'Links Inside the Email',
+  auth_headers: 'Sender Verification Checks',
+  social_engineering: 'Pressure & Scam Tricks',
+  brand_impersonation: 'Fake Brand Copying',
+  attachments_qr: 'Attached Files & QR Codes',
+};
+
+export function getSimpleCategoryLabel(categoryKey, fallbackLabel = '') {
+  return SIMPLE_CATEGORY_LABELS[categoryKey] || fallbackLabel;
+}
+
+const SIMPLE_AUTH_LABELS = {
+  SPF: 'Approved Sender Server (SPF)',
+  DKIM: 'Email Digital Signature (DKIM)',
+  DMARC: 'Sender Domain Protection (DMARC)',
+};
+
+export function getSimpleAuthLabel(mechanism) {
+  return SIMPLE_AUTH_LABELS[mechanism] || mechanism;
+}
+

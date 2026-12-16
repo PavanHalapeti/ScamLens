@@ -6,6 +6,8 @@ import {
   formatReportForClipboard,
   getRiskClassification,
   getRiskMeta,
+  getSimpleAuthLabel,
+  getSimpleCategoryLabel,
 } from './securityHelpers.js';
 
 function makeStubReport(overrides = {}) {
@@ -100,3 +102,13 @@ test('formatBytes and clipboard export include privacy notice and risk score', (
   assert.match(text, /Risk Score: 84\/100 \(High Risk\)/);
   assert.match(text, /Session-only export/);
 });
+
+test('plain-language label helpers map technical keys to simple wording', () => {
+  assert.equal(getSimpleCategoryLabel('sender_domain'), 'Sender & Address Trust');
+  assert.equal(getSimpleCategoryLabel('unknown_key', 'Fallback'), 'Fallback');
+  assert.equal(getSimpleAuthLabel('SPF'), 'Approved Sender Server (SPF)');
+  assert.equal(getSimpleAuthLabel('DKIM'), 'Email Digital Signature (DKIM)');
+  assert.equal(getSimpleAuthLabel('DMARC'), 'Sender Domain Protection (DMARC)');
+  assert.equal(getSimpleAuthLabel('CUSTOM'), 'CUSTOM');
+});
+
