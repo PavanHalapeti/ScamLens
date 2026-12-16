@@ -110,8 +110,8 @@ export function OverviewPage({ analytics, monitorStatus, theme, onNavigate, onSe
       </section>
 
       {total === 0 ? (
-        <section className="scam-surface rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-7 p-8 lg:p-10 flex flex-col justify-center">
+        <section className="scam-surface rounded-2xl p-8 lg:p-10">
+          <div className="flex flex-col justify-center">
             <h2 className="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-[#FAFAFA] text-balance">
               Protect Your Inbox from Scams
             </h2>
@@ -143,46 +143,6 @@ export function OverviewPage({ analytics, monitorStatus, theme, onNavigate, onSe
               <span>Nothing saved</span>
               <span aria-hidden="true">·</span>
               <span>Links never opened</span>
-            </div>
-          </div>
-
-          {/* Clean Bespoke Vector Security Graphic */}
-          <div
-            aria-hidden="true"
-            className="lg:col-span-5 relative flex items-center justify-center p-8 lg:p-10 bg-slate-50/90 dark:bg-[#09090B] border-t lg:border-t-0 lg:border-l border-slate-200/80 dark:border-[#27272A] overflow-hidden"
-          >
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(139,92,246,0.12),_rgba(20,184,166,0.06)_45%,_transparent_68%)] dark:bg-[radial-gradient(circle_at_center,_rgba(139,92,246,0.18),_rgba(20,184,166,0.10)_45%,_transparent_68%)]" />
-            <div className="relative flex items-center justify-center">
-              <svg
-                viewBox="0 0 240 240"
-                className="h-52 w-52 text-[#8B5CF6]"
-                fill="none"
-              >
-                <circle cx="120" cy="120" r="108" stroke="currentColor" strokeOpacity="0.18" strokeWidth="1" />
-                <circle
-                  cx="120"
-                  cy="120"
-                  r="82"
-                  stroke="#14B8A6"
-                  strokeOpacity="0.28"
-                  strokeWidth="1"
-                  strokeDasharray="4 4"
-                />
-                <circle cx="120" cy="120" r="56" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.5" />
-                <path
-                  d="M120 12 A108 108 0 0 1 228 120"
-                  stroke="#14B8A6"
-                  strokeOpacity="0.7"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <circle cx="228" cy="120" r="3" fill="#14B8A6" fillOpacity="0.9" />
-              </svg>
-              <img
-                src="/scamlens-icon.png"
-                alt=""
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200 dark:ring-[#27272A]"
-              />
             </div>
           </div>
         </section>

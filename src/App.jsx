@@ -1021,6 +1021,53 @@ export default function App() {
             />
           )}
         </main>
+
+        {/* Global Footer */}
+        <footer className="relative z-10 border-t border-slate-200/80 dark:border-[#27272A] bg-white/80 dark:bg-[#09090B]/90 px-4 py-4 lg:px-8">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-[#A1A1AA]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-slate-900 dark:text-[#FAFAFA]">ScamLens</span>
+              <span aria-hidden="true">·</span>
+              <span className="dark:text-[#14B8A6]">Read-only Gmail</span>
+              <span aria-hidden="true">·</span>
+              <span>No permanent storage</span>
+            </div>
+
+            <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => navigateTo('overview')}
+                className="hover:text-slate-900 dark:hover:text-[#FAFAFA] transition-colors"
+              >
+                Home
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('email-scanner')}
+                className="hover:text-slate-900 dark:hover:text-[#FAFAFA] transition-colors"
+              >
+                Email Scanner
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('threat-intelligence')}
+                className="hover:text-slate-900 dark:hover:text-[#FAFAFA] transition-colors"
+              >
+                Link Checker
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('settings')}
+                className="hover:text-slate-900 dark:hover:text-[#FAFAFA] transition-colors"
+              >
+                Settings
+              </button>
+              <span className="text-slate-400 dark:text-[#A1A1AA]/70">
+                © {new Date().getFullYear()} ScamLens
+              </span>
+            </nav>
+          </div>
+        </footer>
       </div>
 
       {/* Confirmation Dialogs */}
