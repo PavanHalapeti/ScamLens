@@ -8,11 +8,7 @@ import {
 // Tab-scoped session ID — cleared on Disconnect or when the browser tab closes.
 let activeSessionId = readApiSessionId();
 
-export function getActiveSessionId() {
-  return activeSessionId;
-}
-
-export function resetClientSessionId() {
+function resetClientSessionId() {
   activeSessionId = null;
   clearApiSessionId();
 }
@@ -61,9 +57,6 @@ async function apiRequest(url, options = {}) {
   return data;
 }
 
-export async function fetchHealth() {
-  return apiRequest('/api/health');
-}
 
 export async function fetchGmailProfile(explicitToken) {
   return apiRequest('/api/gmail/profile', {
@@ -153,9 +146,6 @@ export async function fetchSessionAnalytics() {
   return apiRequest('/api/analytics/session');
 }
 
-export async function fetchInvestigation(reportId) {
-  return apiRequest(`/api/investigation/${encodeURIComponent(reportId)}`);
-}
 
 export async function fetchThreatIntelCatalog() {
   return apiRequest('/api/threat-intel');

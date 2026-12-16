@@ -12,7 +12,6 @@
     "lint": "node --check server.js && node --check vite.config.js && node -e \"import('esbuild').then(async ({ build }) => { const res = await build({ entryPoints: ['src/main.jsx'], bundle: true, write: false, jsx: 'automatic', packages: 'external', loader: { '.css': 'empty', '.json': 'json' } }); if (res.errors.length) process.exit(1); console.log('JavaScript/JSX lint passed'); })\""
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
     "chart.js": "^4.6.2",
@@ -21,13 +20,11 @@
     "firebase": "^13.4.0",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.546.0",
-    "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "vite": "^8.3.0"
   },
   "devDependencies": {
-    "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
     "tailwindcss": "^4.3.3"
   }

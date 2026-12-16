@@ -7,7 +7,6 @@ All checks inspect filename, extension, MIME metadata, and text/HTML cues only.
 
 from __future__ import annotations
 
-import os
 import re
 import time
 from typing import Dict, List

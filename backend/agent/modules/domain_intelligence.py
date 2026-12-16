@@ -6,7 +6,7 @@ import re
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
-from ..brand_library import BRAND_LIBRARY, SUSPICIOUS_TLDS, get_brand_domain_map
+from ..brand_library import SUSPICIOUS_TLDS, get_brand_domain_map
 from ..models import EmailInput, EvidenceItem, ModuleOutcome
 from .sender_analyzer import extract_email_parts, get_registrable_domain
 

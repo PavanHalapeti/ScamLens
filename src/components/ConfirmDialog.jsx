@@ -1,25 +1,15 @@
-import React, { useEffect } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import React from 'react';
+import { AlertTriangle } from 'lucide-react';
 
 export function ConfirmDialog({
   open,
   title,
   description,
   confirmLabel,
-  cancelLabel = 'Cancel',
   danger = false,
   onConfirm,
   onCancel,
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (e.key === 'Escape') onCancel();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onCancel]);
-
   if (!open) return null;
 
   return (
@@ -27,52 +17,44 @@ export function ConfirmDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-6 shadow-xl">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div
-              className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                danger
-                  ? 'bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400'
-                  : 'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400'
-              }`}
-            >
-              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 id="confirm-dialog-title" className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                {title}
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{description}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 transition-colors"
+      <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] p-6 shadow-xl dark:shadow-none">
+        <div className="flex items-start gap-3">
+          <div
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
+              danger
+                ? 'border-red-200 bg-red-50 text-red-600 dark:border-[#F87171]/30 dark:bg-[#F87171]/12 dark:text-[#F87171]'
+                : 'border-violet-200 bg-violet-50 text-violet-600 dark:border-[#8B5CF6]/30 dark:bg-[#8B5CF6]/12 dark:text-[#8B5CF6]'
+            }`}
           >
-            <X className="h-4 w-4" />
-          </button>
+            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h3 id="confirm-dialog-title" className="text-base font-semibold text-slate-900 dark:text-[#FAFAFA]">
+              {title}
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-[#A1A1AA]">
+              {description}
+            </p>
+          </div>
         </div>
 
         <div className="mt-6 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+            className="rounded-lg border border-slate-300 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:bg-[#27272A] transition-colors whitespace-nowrap"
           >
-            {cancelLabel}
+            Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0 ${
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
               danger
-                ? 'bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500'
-                : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500'
+                ? 'bg-red-600 text-white hover:bg-red-700 dark:bg-[#F87171]/15 dark:border dark:border-[#F87171]/40 dark:text-[#F87171] dark:hover:bg-[#F87171]/25'
+                : 'bg-[#8B5CF6] text-[#FAFAFA] hover:bg-[#7C3AED]'
             }`}
           >
             {confirmLabel}

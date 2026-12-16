@@ -11,33 +11,37 @@ export function getRiskMeta(scoreOrClass) {
     case 'High Risk':
       return {
         classification: 'High Risk',
-        textClass: 'text-red-700 dark:text-red-400',
-        barClass: 'bg-red-600 dark:bg-red-500',
-        surfaceClass: 'bg-red-50 dark:bg-red-950/35 border-red-200 dark:border-red-900/60',
+        verdictLabel: 'Scam',
+        textClass: 'text-[#F87171]',
+        badgeClass: 'bg-[#F87171]/12 border border-[#F87171]/30 text-[#F87171]',
+        barClass: 'bg-[#F87171]',
         shortLabel: 'High Risk',
       };
     case 'Suspicious':
       return {
         classification: 'Suspicious',
-        textClass: 'text-orange-700 dark:text-orange-400',
-        barClass: 'bg-orange-600 dark:bg-orange-500',
-        surfaceClass: 'bg-orange-50 dark:bg-orange-950/35 border-orange-200 dark:border-orange-900/60',
+        verdictLabel: 'Suspicious',
+        textClass: 'text-[#FBBF24]',
+        badgeClass: 'bg-[#FBBF24]/12 border border-[#FBBF24]/30 text-[#FBBF24]',
+        barClass: 'bg-[#FBBF24]',
         shortLabel: 'Suspicious',
       };
     case 'Caution':
       return {
         classification: 'Caution',
-        textClass: 'text-amber-700 dark:text-amber-400',
-        barClass: 'bg-amber-600 dark:bg-amber-500',
-        surfaceClass: 'bg-amber-50 dark:bg-amber-950/35 border-amber-200 dark:border-amber-900/60',
+        verdictLabel: 'Suspicious',
+        textClass: 'text-[#FBBF24]',
+        badgeClass: 'bg-[#FBBF24]/12 border border-[#FBBF24]/30 text-[#FBBF24]',
+        barClass: 'bg-[#FBBF24]',
         shortLabel: 'Caution',
       };
     default:
       return {
         classification: 'Low Risk',
-        textClass: 'text-emerald-700 dark:text-emerald-400',
-        barClass: 'bg-emerald-600 dark:bg-emerald-500',
-        surfaceClass: 'bg-emerald-50 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-900/60',
+        verdictLabel: 'Safe',
+        textClass: 'text-[#4ADE80]',
+        badgeClass: 'bg-[#4ADE80]/12 border border-[#4ADE80]/30 text-[#4ADE80]',
+        barClass: 'bg-[#4ADE80]',
         shortLabel: 'Low Risk',
       };
   }
@@ -91,36 +95,6 @@ export function filterReports(reports, filters) {
   });
 }
 
-export function formatReportForClipboard(report) {
-  const lines = [
-    `SCAMLENS — EPHEMERAL FORENSIC REPORT (${report.report_id})`,
-    `Note: Session-only export. Not stored by ScamLens.`,
-    `----------------------------------------------------------------`,
-    `Risk Score: ${report.risk_score}/100 (${report.classification})`,
-    `Disclaimer: ${report.score_disclaimer}`,
-    `Evidence Strength: ${report.evidence_strength}`,
-    `Analysis Coverage: ${report.analysis_coverage_pct}%`,
-    ``,
-    `EMAIL OVERVIEW`,
-    `Sender: ${report.email_overview.sender_display_name ? `${report.email_overview.sender_display_name} <${report.email_overview.sender}>` : report.email_overview.sender}`,
-    `Reply-To: ${report.email_overview.reply_to || 'None'}`,
-    `Subject: ${report.email_overview.subject}`,
-    `Received: ${report.email_overview.received_at}`,
-    ``,
-    `WEIGHTED SCORE BREAKDOWN`,
-    ...report.score_breakdown.map((b) => `- ${b.category_label}: ${b.score}/${b.max_score}`),
-    ``,
-    `DETECTED EVIDENCE`,
-    ...(report.evidence.length > 0
-      ? report.evidence.map((e) => `- [${e.severity.toUpperCase()} | +${e.points}] ${e.title}: ${e.beginner_explanation}`)
-      : ['- No suspicious evidence detected.']),
-    ``,
-    `RECOMMENDED ACTIONS`,
-    ...report.recommendations.map((rec) => `- ${rec}`),
-  ];
-  return lines.join('\n');
-}
-
 const SIMPLE_CATEGORY_LABELS = {
   sender_domain: 'Sender & Address Trust',
   url_destination: 'Links Inside the Email',
@@ -143,4 +117,3 @@ const SIMPLE_AUTH_LABELS = {
 export function getSimpleAuthLabel(mechanism) {
   return SIMPLE_AUTH_LABELS[mechanism] || mechanism;
 }
-

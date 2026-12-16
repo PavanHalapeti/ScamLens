@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {
   filterReports,
   formatBytes,
-  formatReportForClipboard,
   getRiskClassification,
   getRiskMeta,
   getSimpleAuthLabel,
@@ -95,12 +94,11 @@ test('filterReports filters accurately by risk, sender, query, and category', ()
   assert.equal(filterReports([high, low], { query: 'suspended' })[0].report_id, 'R1');
 });
 
-test('formatBytes and clipboard export include privacy notice and risk score', () => {
+test('formatBytes formats byte sizes cleanly', () => {
   assert.equal(formatBytes(0), '0 B');
+  assert.equal(formatBytes(512), '512 B');
   assert.equal(formatBytes(2048), '2.0 KB');
-  const text = formatReportForClipboard(makeStubReport());
-  assert.match(text, /Risk Score: 84\/100 \(High Risk\)/);
-  assert.match(text, /Session-only export/);
+  assert.equal(formatBytes(2 * 1024 * 1024), '2.00 MB');
 });
 
 test('plain-language label helpers map technical keys to simple wording', () => {

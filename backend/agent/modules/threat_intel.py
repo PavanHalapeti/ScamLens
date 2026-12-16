@@ -12,10 +12,10 @@ from __future__ import annotations
 import os
 import time
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from ..models import EmailInput, EvidenceItem, ModuleOutcome
-from .domain_intelligence import detect_lookalike_domain, inspect_domain
+from .domain_intelligence import inspect_domain
 from .sender_analyzer import extract_email_parts, get_registrable_domain
 from .url_analyzer import URL_REGEX, defang_url
 from urllib.parse import urlparse

@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FileSearch,
-  Globe,
   LayoutDashboard,
   MailPlus,
   Menu,
   Moon,
-  Search,
+  ScanSearch,
   Settings,
+  ShieldAlert,
   Sun,
   X,
 } from 'lucide-react';
@@ -39,20 +39,20 @@ import {
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Home', icon: LayoutDashboard },
-  { id: 'connect-mailbox', label: 'Gmail', icon: MailPlus },
-  { id: 'email-scanner', label: 'Scan Emails', icon: Search },
+  { id: 'connect-mailbox', label: 'Connect Gmail', icon: MailPlus },
+  { id: 'email-scanner', label: 'Email Scanner', icon: ScanSearch },
   { id: 'email-investigation', label: 'Email Report', icon: FileSearch },
-  { id: 'threat-intelligence', label: 'Link Checker', icon: Globe },
-  { id: 'settings', label: 'Settings & Privacy', icon: Settings },
+  { id: 'threat-intelligence', label: 'Link Checker', icon: ShieldAlert },
+  { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 const PAGE_TITLES = {
   overview: 'Home',
-  'connect-mailbox': 'Gmail',
-  'email-scanner': 'Scan Emails',
+  'connect-mailbox': 'Connect Gmail',
+  'email-scanner': 'Email Scanner',
   'email-investigation': 'Email Report',
   'threat-intelligence': 'Link Checker',
-  settings: 'Settings & Privacy',
+  settings: 'Settings',
 };
 
 export default function App() {
@@ -114,14 +114,9 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Sync Tailwind v4 `.dark` class on <html>
+  // Apply theme class to html root
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
   const refreshSessionData = useCallback(async () => {
@@ -394,7 +389,9 @@ export default function App() {
       }
       if (Array.isArray(res.campaigns)) setSessionCampaigns(res.campaigns);
       await refreshSessionData();
-      showToast(`Email scanned: ${res.report.risk_score}/100 (${res.report.classification}).`, 'success');
+      const level =
+        res.report.risk_score >= 70 ? 'error' : res.report.risk_score >= 40 ? 'warning' : 'success';
+      showToast(`Email checked: ${res.report.risk_score}/100 (${res.report.classification}).`, level);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Email scan failed.', 'error');
     } finally {
@@ -582,11 +579,13 @@ export default function App() {
     if (res.report) {
       setSessionReports((prev) => mergeSessionReports(prev, [res.report]));
       setSelectedReport(res.report);
+      setActivePage('email-investigation');
     }
     if (Array.isArray(res.campaigns)) setSessionCampaigns(res.campaigns);
     await refreshSessionData();
-    setActivePage('email-investigation');
-    showToast(`Email checked: ${res.report.risk_score}/100 (${res.report.classification}).`, 'success');
+    const level =
+      res.report.risk_score >= 70 ? 'error' : res.report.risk_score >= 40 ? 'warning' : 'success';
+    showToast(`Email checked: ${res.report.risk_score}/100 (${res.report.classification}).`, level);
   };
 
   const handleSelectReport = (report) => {
@@ -703,39 +702,39 @@ export default function App() {
   const campaigns = analytics.campaigns;
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100">
+    <div className="min-h-screen flex bg-[#F4F6FA] text-slate-900 dark:bg-[#09090B] dark:text-[#FAFAFA]">
       {/* Mobile Sidebar Backdrop */}
       {mobileNavOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/60 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"
           onClick={() => setMobileNavOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Left Sidebar Navigation (260px) */}
+      {/* Left Sidebar Navigation */}
       <aside
         aria-label="Primary navigation"
-        className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] flex flex-col transition-transform duration-150 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0 border-r border-slate-200/80 dark:border-[#27272A] bg-white dark:bg-[#09090B] flex flex-col transition-transform duration-150 lg:static lg:translate-x-0 ${
           mobileNavOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center justify-between px-5 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex h-16 items-center justify-between px-5 border-b border-slate-200/80 dark:border-[#27272A]">
           <button
             type="button"
             onClick={() => navigateTo('overview')}
-            className="flex items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:outline-blue-600 rounded"
+            className="flex items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-[#8B5CF6] rounded-lg"
           >
             <img
               src="/scamlens-icon.png"
               alt="ScamLens logo"
-              className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-slate-200/80 dark:ring-slate-700/80"
+              className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-[#27272A] shadow-xs dark:shadow-none"
             />
             <div>
-              <span className="block font-display text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-none">
+              <span className="block font-display text-[15px] font-bold tracking-tight text-slate-900 dark:text-[#FAFAFA] leading-none">
                 ScamLens
               </span>
-              <span className="mt-0.5 block font-mono text-[11px] text-slate-500 dark:text-slate-400 leading-none">
+              <span className="mt-1 block text-[11px] font-medium text-slate-500 dark:text-[#A1A1AA] leading-none">
                 Your digital protector
               </span>
             </div>
@@ -744,13 +743,13 @@ export default function App() {
             type="button"
             onClick={() => setMobileNavOpen(false)}
             aria-label="Close navigation menu"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
+            className="rounded-lg p-1.5 text-slate-500 dark:text-[#A1A1AA] hover:bg-slate-100 dark:hover:bg-[#18181B] lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <nav className="flex-1 overflow-y-auto px-3.5 py-5 space-y-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activePage === item.id;
@@ -760,18 +759,23 @@ export default function App() {
                 type="button"
                 onClick={() => navigateTo(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`w-full flex items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium ${
+                className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                   active
-                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
+                    ? 'bg-violet-50 text-violet-700 border border-violet-200 dark:bg-[#8B5CF6]/15 dark:text-[#FAFAFA] dark:border-[#8B5CF6]/35'
+                    : 'border border-transparent text-slate-600 dark:text-[#A1A1AA] hover:bg-slate-100/80 dark:hover:bg-[#18181B] hover:text-slate-900 dark:hover:text-[#FAFAFA]'
                 }`}
               >
-                <span className="flex items-center gap-2.5 truncate">
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="flex items-center gap-3 truncate">
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      active ? 'text-[#8B5CF6]' : 'text-slate-400 dark:text-[#A1A1AA]'
+                    }`}
+                    aria-hidden="true"
+                  />
                   <span className="truncate">{item.label}</span>
                 </span>
                 {item.id === 'email-scanner' && reports.length > 0 && (
-                  <span className="font-mono text-xs tabular-nums text-blue-600 dark:text-blue-400">
+                  <span className="font-mono text-xs font-semibold tabular-nums text-[#8B5CF6] dark:text-[#14B8A6]">
                     {reports.length}
                   </span>
                 )}
@@ -782,57 +786,60 @@ export default function App() {
       </aside>
 
       {/* Main Content Shell */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 relative">
+        {/* Subtle violet-to-teal top atmospheric glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,_rgba(139,92,246,0.08),_rgba(20,184,166,0.04)_50%,_transparent_75%)] dark:bg-[radial-gradient(ellipse_at_top,_rgba(139,92,246,0.14),_rgba(20,184,166,0.07)_45%,_transparent_72%)]"
+        />
+
         {/* Top Navigation Header */}
-        <header className="sticky top-0 z-30 h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xs px-4 lg:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 border-b border-slate-200/80 dark:border-[#27272A] bg-white/85 dark:bg-[#09090B]/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open navigation menu"
-              className="rounded-lg p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
+              className="rounded-lg p-2 text-slate-600 dark:text-[#A1A1AA] hover:bg-slate-100 dark:hover:bg-[#18181B] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+              <span className="font-display font-semibold text-slate-900 dark:text-[#FAFAFA] truncate">
                 {PAGE_TITLES[activePage] || 'Home'}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            {/* Simple Connection Status Text */}
-            <div className="hidden lg:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+            <div className="hidden lg:flex items-center gap-2 text-xs text-slate-500 dark:text-[#A1A1AA] whitespace-nowrap">
               <span
                 className={
                   gmailConnected
-                    ? 'font-medium text-emerald-700 dark:text-emerald-400'
-                    : 'text-slate-500 dark:text-slate-400'
+                    ? 'font-medium text-emerald-700 dark:text-[#4ADE80]'
+                    : 'text-slate-500 dark:text-[#A1A1AA]'
                 }
               >
                 {gmailConnected ? `Connected: ${gmailProfile?.email_address}` : 'Gmail not connected'}
               </span>
             </div>
 
-            {/* Theme Switcher */}
             <button
               type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              className="rounded-lg border border-slate-200 dark:border-slate-700 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+              className="rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] p-2 text-slate-600 dark:text-[#A1A1AA] hover:bg-slate-100 dark:hover:border-[#8B5CF6]/50 dark:hover:text-[#FAFAFA] transition-colors shrink-0"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            {/* Primary Connect / Account Button */}
             <button
               type="button"
               onClick={() => navigateTo('connect-mailbox')}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
                 gmailConnected
-                  ? 'border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  : 'bg-blue-600 text-white hover:bg-blue-700'
+                  ? 'border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] text-slate-800 dark:text-[#FAFAFA] hover:bg-slate-100 dark:hover:border-[#8B5CF6]/50'
+                  : 'bg-[#8B5CF6] text-[#FAFAFA] hover:bg-[#7C3AED]'
               }`}
             >
               {gmailConnected ? 'Manage Gmail' : 'Connect Gmail'}
@@ -847,10 +854,12 @@ export default function App() {
             aria-live="polite"
             className={`mx-4 mt-4 lg:mx-8 rounded-lg border px-4 py-3 text-xs font-medium flex items-center justify-between gap-3 ${
               toast.type === 'error'
-                ? 'border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-300'
+                ? 'border-red-200 bg-red-50 text-red-800 dark:border-[#F87171]/30 dark:bg-[#F87171]/12 dark:text-[#F87171]'
+                : toast.type === 'warning'
+                ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-[#FBBF24]/30 dark:bg-[#FBBF24]/12 dark:text-[#FBBF24]'
                 : toast.type === 'success'
-                ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
-                : 'border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/12 dark:text-[#4ADE80]'
+                : 'border-violet-200 bg-violet-50 text-violet-800 dark:border-[#8B5CF6]/30 dark:bg-[#8B5CF6]/12 dark:text-[#FAFAFA]'
             }`}
           >
             <span>{toast.message}</span>
@@ -870,7 +879,7 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="mx-4 mt-4 lg:mx-8 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/90 dark:bg-blue-950/40 px-4 py-3 text-xs text-blue-900 dark:text-blue-200 space-y-2"
+            className="mx-4 mt-4 lg:mx-8 rounded-xl border border-violet-200 dark:border-[#27272A] bg-violet-50/90 dark:bg-[#18181B] px-4 py-3 text-xs text-violet-900 dark:text-[#FAFAFA] space-y-2"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="font-medium">
@@ -884,14 +893,14 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleStopFullScan}
-                className="rounded-md border border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-semibold text-blue-800 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-slate-800 transition-colors"
+                className="rounded-md border border-violet-300 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-3 py-1 text-xs font-semibold text-violet-800 dark:text-[#FAFAFA] hover:bg-violet-100 dark:hover:border-[#8B5CF6] transition-colors"
               >
                 Stop Scan
               </button>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-blue-200 dark:bg-blue-950">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-violet-200 dark:bg-[#09090B]">
               <div
-                className="h-full bg-blue-600 dark:bg-blue-400 transition-all duration-300"
+                className="h-full bg-gradient-to-r from-[#8B5CF6] to-[#14B8A6] transition-all duration-300"
                 style={{
                   width:
                     fullScanProgress.phase === 'listing'
@@ -904,7 +913,7 @@ export default function App() {
         )}
 
         {/* Main Viewport */}
-        <main className="flex-1 p-4 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="relative z-10 flex-1 p-4 lg:p-8 max-w-[1440px] w-full mx-auto">
           {activePage === 'overview' && (
             <OverviewPage
               analytics={analytics}
@@ -944,7 +953,6 @@ export default function App() {
             />
           )}
 
-
           {activePage === 'email-scanner' && (
             <EmailScannerPage
               gmailConnected={gmailConnected}
@@ -956,7 +964,6 @@ export default function App() {
               scanningMessageId={scanningMessageId}
               batchProgress={batchProgress}
               fullScanProgress={fullScanProgress}
-              sensitivity={sensitivity}
               folders={folders}
               tabRequest={scannerTabRequest}
               onLoadGmailEmails={handleLoadGmailEmails}
@@ -995,7 +1002,6 @@ export default function App() {
               gmailEmail={gmailProfile?.email_address || monitorStatus?.gmail_email || null}
               analytics={analytics}
               theme={theme}
-              interfaceMode={interfaceMode}
               folders={folders}
               autoScan={autoScan}
               notificationsEnabled={notificationsEnabled}
@@ -1003,7 +1009,6 @@ export default function App() {
               ttlMinutes={ttlMinutes}
               threatIntelIndicatorLookup={threatIntelIndicatorLookup}
               onChangeTheme={setTheme}
-              onChangeInterfaceMode={setInterfaceMode}
               onChangeFolders={(f) => handleSettingsUpdate({ folders: f })}
               onChangeAutoScan={(enabled) => handleSettingsUpdate({ auto_scan: enabled })}
               onChangeNotifications={setNotificationsEnabled}

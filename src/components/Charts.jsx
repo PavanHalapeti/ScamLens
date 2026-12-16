@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import {
   Chart,
   ArcElement,
-  BarElement,
   LineElement,
   PointElement,
   CategoryScale,
@@ -11,13 +10,11 @@ import {
   Legend,
   Filler,
   DoughnutController,
-  BarController,
   LineController,
 } from 'chart.js';
 
 Chart.register(
   ArcElement,
-  BarElement,
   LineElement,
   PointElement,
   CategoryScale,
@@ -26,7 +23,6 @@ Chart.register(
   Legend,
   Filler,
   DoughnutController,
-  BarController,
   LineController
 );
 
@@ -36,8 +32,7 @@ export function DoughnutChart({ theme, height = 220, ariaLabel, labels, values, 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const textColor = theme === 'dark' ? '#cbd5e1' : '#334155';
-    const borderColor = theme === 'dark' ? '#111827' : '#ffffff';
+    const isDark = theme === 'dark';
 
     const config = {
       type: 'doughnut',
@@ -47,7 +42,7 @@ export function DoughnutChart({ theme, height = 220, ariaLabel, labels, values, 
           {
             data: values,
             backgroundColor: colors,
-            borderColor,
+            borderColor: isDark ? '#18181B' : '#ffffff',
             borderWidth: 2,
           },
         ],
@@ -55,16 +50,16 @@ export function DoughnutChart({ theme, height = 220, ariaLabel, labels, values, 
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '66%',
+        cutout: '68%',
         plugins: {
           legend: {
             position: 'bottom',
             labels: {
-              color: textColor,
+              color: isDark ? '#A1A1AA' : '#475569',
               boxWidth: 10,
               boxHeight: 10,
               padding: 14,
-              font: { family: "'DM Sans', sans-serif", size: 12 },
+              font: { family: "'Inter', sans-serif", size: 12 },
             },
           },
         },
@@ -82,76 +77,13 @@ export function DoughnutChart({ theme, height = 220, ariaLabel, labels, values, 
   );
 }
 
-export function BarChart({ theme, height = 230, ariaLabel, labels, datasets, horizontal = false, stacked = false }) {
-  const canvasRef = useRef(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const textColor = theme === 'dark' ? '#94a3b8' : '#475569';
-    const gridColor = theme === 'dark' ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)';
-
-    const config = {
-      type: 'bar',
-      data: {
-        labels,
-        datasets: datasets.map((d) => ({
-          ...d,
-          borderRadius: 4,
-          maxBarThickness: 28,
-        })),
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        indexAxis: horizontal ? 'y' : 'x',
-        scales: {
-          x: {
-            stacked,
-            grid: { color: horizontal ? gridColor : 'transparent' },
-            ticks: { color: textColor, precision: 0, font: { family: "'JetBrains Mono', monospace", size: 11 } },
-          },
-          y: {
-            stacked,
-            beginAtZero: true,
-            grid: { color: horizontal ? 'transparent' : gridColor },
-            ticks: { color: textColor, precision: 0, font: { family: "'DM Sans', sans-serif", size: 11 } },
-          },
-        },
-        plugins: {
-          legend: {
-            display: datasets.length > 1,
-            position: 'bottom',
-            labels: {
-              color: textColor,
-              boxWidth: 10,
-              boxHeight: 10,
-              font: { family: "'DM Sans', sans-serif", size: 12 },
-            },
-          },
-        },
-      },
-    };
-
-    const chart = new Chart(canvas, config);
-    return () => chart.destroy();
-  }, [theme, labels, datasets, horizontal, stacked]);
-
-  return (
-    <div style={{ height }} className="relative w-full">
-      <canvas ref={canvasRef} aria-label={ariaLabel} role="img" />
-    </div>
-  );
-}
-
 export function LineChart({ theme, height = 220, ariaLabel, labels, values, datasetLabel }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const textColor = theme === 'dark' ? '#94a3b8' : '#475569';
-    const gridColor = theme === 'dark' ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)';
+    const isDark = theme === 'dark';
 
     const config = {
       type: 'line',
@@ -161,14 +93,15 @@ export function LineChart({ theme, height = 220, ariaLabel, labels, values, data
           {
             label: datasetLabel,
             data: values,
-            borderColor: '#2563eb',
-            backgroundColor: theme === 'dark' ? 'rgba(37, 99, 235, 0.18)' : 'rgba(37, 99, 235, 0.10)',
+            borderColor: isDark ? '#8B5CF6' : '#7C3AED',
+            backgroundColor: isDark ? 'rgba(139, 92, 246, 0.14)' : 'rgba(139, 92, 246, 0.10)',
             borderWidth: 2,
             fill: true,
             tension: 0.25,
             pointRadius: 3,
             pointHoverRadius: 5,
-            pointBackgroundColor: '#2563eb',
+            pointBackgroundColor: isDark ? '#14B8A6' : '#0D9488',
+            pointBorderColor: isDark ? '#8B5CF6' : '#7C3AED',
           },
         ],
       },
@@ -178,13 +111,19 @@ export function LineChart({ theme, height = 220, ariaLabel, labels, values, data
         scales: {
           x: {
             grid: { color: 'transparent' },
-            ticks: { color: textColor, font: { family: "'JetBrains Mono', monospace", size: 11 } },
+            ticks: {
+              color: isDark ? '#A1A1AA' : '#64748b',
+              font: { family: "'JetBrains Mono', monospace", size: 11 },
+            },
           },
           y: {
             beginAtZero: true,
             max: 100,
-            grid: { color: gridColor },
-            ticks: { color: textColor, font: { family: "'JetBrains Mono', monospace", size: 11 } },
+            grid: { color: isDark ? '#27272A' : 'rgba(226, 232, 240, 0.7)' },
+            ticks: {
+              color: isDark ? '#A1A1AA' : '#64748b',
+              font: { family: "'JetBrains Mono', monospace", size: 11 },
+            },
           },
         },
         plugins: {
