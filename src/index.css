@@ -87,12 +87,12 @@
 
 .dark .gsi-material-button:hover:not(:disabled) {
   background-color: #27272A;
-  border-color: #8B5CF6;
+  border-color: #10B981;
   box-shadow: none;
 }
 
 .gsi-material-button:focus-visible {
-  outline: 2px solid #8B5CF6;
+  outline: 2px solid #10B981;
   outline-offset: 2px;
 }
 

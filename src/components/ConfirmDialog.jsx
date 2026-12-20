@@ -54,7 +54,7 @@ export function ConfirmDialog({
             className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
               danger
                 ? 'bg-red-600 text-white hover:bg-red-700 dark:bg-[#F87171]/15 dark:border dark:border-[#F87171]/40 dark:text-[#F87171] dark:hover:bg-[#F87171]/25'
-                : 'bg-[#8B5CF6] text-[#FAFAFA] hover:bg-[#7C3AED]'
+                : 'bg-[#10B981] text-[#09090B] hover:bg-[#34D399]'
             }`}
           >
             {confirmLabel}

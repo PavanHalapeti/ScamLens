@@ -54,14 +54,14 @@ export function EmailInvestigationPage({
             <button
               type="button"
               onClick={() => onNavigate('email-scanner', { tab: 'raw' })}
-              className="rounded-lg bg-[#8B5CF6] px-4 py-2 text-sm font-medium text-[#FAFAFA] hover:bg-[#7C3AED] transition-colors"
+              className="rounded-lg bg-[#10B981] px-4 py-2 text-sm font-semibold text-[#09090B] hover:bg-[#34D399] transition-colors"
             >
               Paste an Email
             </button>
             <button
               type="button"
               onClick={() => onNavigate('connect-mailbox')}
-              className="rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 transition-colors"
+              className="rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#10B981]/50 transition-colors"
             >
               Connect Gmail
             </button>
@@ -121,7 +121,7 @@ export function EmailInvestigationPage({
             type="button"
             onClick={handleExportPdf}
             aria-label="Export Forensic Report as PDF"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#10B981]/50 transition-colors whitespace-nowrap shrink-0"
           >
             {exported ? <Check className="h-3.5 w-3.5 text-[#4ADE80]" /> : <FileDown className="h-3.5 w-3.5 text-[#14B8A6]" />}
             {exported ? 'PDF Exported' : 'Export Forensic Report'}
@@ -498,7 +498,7 @@ export function EmailInvestigationPage({
         <button
           type="button"
           onClick={() => onChangeInterfaceMode?.(showTechnical ? 'beginner' : 'technical')}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-medium text-slate-600 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-medium text-slate-600 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#10B981]/50 transition-colors"
         >
           {showTechnical ? <ChevronUp className="h-3.5 w-3.5 text-[#14B8A6]" /> : <ChevronDown className="h-3.5 w-3.5 text-[#14B8A6]" />}
           {showTechnical ? 'Hide Technical Details' : 'Show Technical Details'}

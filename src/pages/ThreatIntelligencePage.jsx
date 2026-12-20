@@ -59,7 +59,7 @@ export function ThreatIntelligencePage({ catalog, onLookupIndicator }) {
           <button
             type="submit"
             disabled={isLookingUp}
-            className="rounded-lg bg-[#8B5CF6] px-5 py-2 text-sm font-semibold text-[#FAFAFA] hover:bg-[#7C3AED] disabled:opacity-50 transition-all whitespace-nowrap"
+            className="rounded-lg bg-[#10B981] px-5 py-2 text-sm font-semibold text-[#09090B] hover:bg-[#34D399] disabled:opacity-50 transition-all whitespace-nowrap"
           >
             {isLookingUp ? 'Checking...' : 'Check Link'}
           </button>
@@ -154,7 +154,7 @@ export function ThreatIntelligencePage({ catalog, onLookupIndicator }) {
         <button
           type="button"
           onClick={() => setShowFeeds((v) => !v)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-medium text-slate-600 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-medium text-slate-600 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#10B981]/50 transition-colors"
         >
           {showFeeds ? <ChevronUp className="h-3.5 w-3.5 text-[#14B8A6]" /> : <ChevronDown className="h-3.5 w-3.5 text-[#14B8A6]" />}
           {showFeeds ? 'Hide Scam Lists Checked' : 'See Scam Lists Checked'}

@@ -723,7 +723,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => navigateTo('overview')}
-            className="flex items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-[#8B5CF6] rounded-lg"
+            className="flex items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-[#10B981] rounded-lg"
           >
             <img
               src="/scamlens-icon.png"
@@ -761,14 +761,14 @@ export default function App() {
                 aria-current={active ? 'page' : undefined}
                 className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                   active
-                    ? 'bg-violet-50 text-violet-700 border border-violet-200 dark:bg-[#8B5CF6]/15 dark:text-[#FAFAFA] dark:border-[#8B5CF6]/35'
+                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-[#10B981]/15 dark:text-[#FAFAFA] dark:border-[#10B981]/35'
                     : 'border border-transparent text-slate-600 dark:text-[#A1A1AA] hover:bg-slate-100/80 dark:hover:bg-[#18181B] hover:text-slate-900 dark:hover:text-[#FAFAFA]'
                 }`}
               >
                 <span className="flex items-center gap-3 truncate">
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      active ? 'text-[#8B5CF6]' : 'text-slate-400 dark:text-[#A1A1AA]'
+                      active ? 'text-emerald-600 dark:text-[#10B981]' : 'text-slate-400 dark:text-[#A1A1AA]'
                     }`}
                     aria-hidden="true"
                   />
@@ -828,7 +828,7 @@ export default function App() {
               type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              className="rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] p-2 text-slate-600 dark:text-[#A1A1AA] hover:bg-slate-100 dark:hover:border-[#8B5CF6]/50 dark:hover:text-[#FAFAFA] transition-colors shrink-0"
+              className="rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] p-2 text-slate-600 dark:text-[#A1A1AA] hover:bg-slate-100 dark:hover:border-[#10B981]/50 dark:hover:text-[#FAFAFA] transition-colors shrink-0"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -838,8 +838,8 @@ export default function App() {
               onClick={() => navigateTo('connect-mailbox')}
               className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
                 gmailConnected
-                  ? 'border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] text-slate-800 dark:text-[#FAFAFA] hover:bg-slate-100 dark:hover:border-[#8B5CF6]/50'
-                  : 'bg-[#8B5CF6] text-[#FAFAFA] hover:bg-[#7C3AED]'
+                  ? 'border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] text-slate-800 dark:text-[#FAFAFA] hover:bg-slate-100 dark:hover:border-[#10B981]/50'
+                  : 'bg-[#10B981] text-[#09090B] hover:bg-[#34D399]'
               }`}
             >
               {gmailConnected ? 'Manage Gmail' : 'Connect Gmail'}
@@ -893,7 +893,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleStopFullScan}
-                className="rounded-md border border-violet-300 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-3 py-1 text-xs font-semibold text-violet-800 dark:text-[#FAFAFA] hover:bg-violet-100 dark:hover:border-[#8B5CF6] transition-colors"
+                className="rounded-md border border-emerald-300 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-3 py-1 text-xs font-semibold text-emerald-800 dark:text-[#FAFAFA] hover:bg-emerald-50 dark:hover:border-[#10B981] transition-colors"
               >
                 Stop Scan
               </button>

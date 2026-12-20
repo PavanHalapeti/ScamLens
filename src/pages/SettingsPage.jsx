@@ -50,7 +50,7 @@ export function SettingsPage({
             <button
               type="button"
               onClick={() => onNavigate('connect-mailbox')}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-[#FAFAFA] bg-white dark:bg-[#09090B] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-[#FAFAFA] bg-white dark:bg-[#09090B] hover:bg-slate-50 dark:hover:border-[#10B981]/50 transition-colors"
             >
               <MailPlus className="h-3.5 w-3.5 text-[#14B8A6]" aria-hidden="true" />
               {gmailConnected ? 'Manage Gmail' : 'Connect Gmail'}
@@ -99,7 +99,7 @@ export function SettingsPage({
               onClick={() => onChangeAutoScan(true)}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 autoScan
-                  ? 'bg-white dark:bg-[#8B5CF6] text-slate-900 dark:text-[#FAFAFA] shadow-xs dark:shadow-none'
+                  ? 'bg-white dark:bg-[#10B981] text-slate-900 dark:text-[#09090B] font-semibold shadow-xs dark:shadow-none'
                   : 'text-slate-600 dark:text-[#A1A1AA]'
               }`}
             >
@@ -110,7 +110,7 @@ export function SettingsPage({
               onClick={() => onChangeAutoScan(false)}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 !autoScan
-                  ? 'bg-white dark:bg-[#8B5CF6] text-slate-900 dark:text-[#FAFAFA] shadow-xs dark:shadow-none'
+                  ? 'bg-white dark:bg-[#10B981] text-slate-900 dark:text-[#09090B] font-semibold shadow-xs dark:shadow-none'
                   : 'text-slate-600 dark:text-[#A1A1AA]'
               }`}
             >
@@ -133,7 +133,7 @@ export function SettingsPage({
                 onClick={() => onChangeSensitivity(lvl)}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                   sensitivity === lvl
-                    ? 'bg-white dark:bg-[#8B5CF6] text-slate-900 dark:text-[#FAFAFA] shadow-xs dark:shadow-none'
+                    ? 'bg-white dark:bg-[#10B981] text-slate-900 dark:text-[#09090B] font-semibold shadow-xs dark:shadow-none'
                     : 'text-slate-600 dark:text-[#A1A1AA]'
                 }`}
               >
@@ -155,7 +155,7 @@ export function SettingsPage({
             aria-label="Toggle checking links against scam lists"
             onClick={() => onChangeThreatIntelLookup(!threatIntelIndicatorLookup)}
             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-              threatIntelIndicatorLookup ? 'bg-[#8B5CF6]' : 'bg-slate-300 dark:bg-[#27272A]'
+              threatIntelIndicatorLookup ? 'bg-[#10B981]' : 'bg-slate-300 dark:bg-[#27272A]'
             }`}
           >
             <span
@@ -177,7 +177,7 @@ export function SettingsPage({
               onClick={() => onChangeTheme('dark')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 theme === 'dark'
-                  ? 'bg-white dark:bg-[#8B5CF6] text-slate-900 dark:text-[#FAFAFA] shadow-xs dark:shadow-none'
+                  ? 'bg-white dark:bg-[#10B981] text-slate-900 dark:text-[#09090B] font-semibold shadow-xs dark:shadow-none'
                   : 'text-slate-600 dark:text-[#A1A1AA]'
               }`}
             >
@@ -189,7 +189,7 @@ export function SettingsPage({
               onClick={() => onChangeTheme('light')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 theme === 'light'
-                  ? 'bg-white dark:bg-[#8B5CF6] text-slate-900 dark:text-[#FAFAFA] shadow-xs dark:shadow-none'
+                  ? 'bg-white dark:bg-[#10B981] text-slate-900 dark:text-[#09090B] font-semibold shadow-xs dark:shadow-none'
                   : 'text-slate-600 dark:text-[#A1A1AA]'
               }`}
             >
@@ -208,7 +208,7 @@ export function SettingsPage({
             aria-label="Toggle scan notifications"
             onClick={() => onChangeNotifications(!notificationsEnabled)}
             className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-              notificationsEnabled ? 'bg-[#8B5CF6]' : 'bg-slate-300 dark:bg-[#27272A]'
+              notificationsEnabled ? 'bg-[#10B981]' : 'bg-slate-300 dark:bg-[#27272A]'
             }`}
           >
             <span

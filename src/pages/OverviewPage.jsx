@@ -72,7 +72,7 @@ export function OverviewPage({ analytics, monitorStatus, theme, onNavigate, onSe
             <button
               type="button"
               onClick={() => onNavigate('email-scanner', { tab: 'raw' })}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#18181B] px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#10B981]/50 transition-colors whitespace-nowrap shrink-0"
             >
               <Search className="h-4 w-4 text-[#14B8A6]" aria-hidden="true" />
               Paste an Email
@@ -80,7 +80,7 @@ export function OverviewPage({ analytics, monitorStatus, theme, onNavigate, onSe
             <button
               type="button"
               onClick={() => onNavigate('connect-mailbox')}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#8B5CF6] px-4 py-2 text-sm font-medium text-[#FAFAFA] hover:bg-[#7C3AED] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#10B981] px-4 py-2 text-sm font-semibold text-[#09090B] hover:bg-[#34D399] transition-colors whitespace-nowrap shrink-0"
             >
               <MailPlus className="h-4 w-4" aria-hidden="true" />
               {gmailConnected ? 'Manage Gmail' : 'Connect Gmail'}
@@ -123,7 +123,7 @@ export function OverviewPage({ analytics, monitorStatus, theme, onNavigate, onSe
               <button
                 type="button"
                 onClick={() => onNavigate('connect-mailbox')}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#8B5CF6] px-5 py-2.5 text-sm font-semibold text-[#FAFAFA] hover:bg-[#7C3AED] transition-all whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#10B981] px-5 py-2.5 text-sm font-semibold text-[#09090B] hover:bg-[#34D399] transition-all whitespace-nowrap"
               >
                 <MailPlus className="h-4 w-4" aria-hidden="true" />
                 Connect Gmail
@@ -131,7 +131,7 @@ export function OverviewPage({ analytics, monitorStatus, theme, onNavigate, onSe
               <button
                 type="button"
                 onClick={() => onNavigate('email-scanner', { tab: 'raw' })}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-5 py-2.5 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-5 py-2.5 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#10B981]/50 transition-colors whitespace-nowrap"
               >
                 Paste an Email to Check
               </button>
@@ -157,7 +157,7 @@ export function OverviewPage({ analytics, monitorStatus, theme, onNavigate, onSe
               <button
                 type="button"
                 onClick={() => onNavigate('email-scanner', { tab: 'session' })}
-                className="text-xs font-medium text-[#8B5CF6] hover:underline whitespace-nowrap"
+                className="text-xs font-medium text-emerald-700 dark:text-[#34D399] hover:underline whitespace-nowrap"
               >
                 See All ({reports.length})
               </button>
@@ -205,7 +205,7 @@ export function OverviewPage({ analytics, monitorStatus, theme, onNavigate, onSe
                           <button
                             type="button"
                             onClick={() => onSelectReport(r)}
-                            className="text-xs font-semibold text-[#8B5CF6] hover:underline"
+                            className="text-xs font-semibold text-emerald-700 dark:text-[#34D399] hover:underline"
                           >
                             View Report
                           </button>

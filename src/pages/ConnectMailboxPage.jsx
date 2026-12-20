@@ -101,7 +101,7 @@ export function ConnectMailboxPage({
                   <button
                     type="button"
                     onClick={() => onNavigate('email-scanner', { tab: 'raw' })}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#8B5CF6] hover:underline whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-[#34D399] hover:underline whitespace-nowrap"
                   >
                     Or paste an email
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function ConnectMailboxPage({
                       type="button"
                       onClick={onScanAllEmails}
                       disabled={isSyncing}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#8B5CF6] px-4 py-2 text-sm font-medium text-[#FAFAFA] hover:bg-[#7C3AED] transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#10B981] px-4 py-2 text-sm font-semibold text-[#09090B] hover:bg-[#34D399] transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
                     >
                       <Mail className="h-4 w-4" aria-hidden="true" />
                       Scan All Emails
@@ -174,7 +174,7 @@ export function ConnectMailboxPage({
                     type="button"
                     onClick={onSyncNow}
                     disabled={isSyncing || Boolean(fullScanProgress)}
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] bg-white dark:bg-[#09090B] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] bg-white dark:bg-[#09090B] hover:bg-slate-50 dark:hover:border-[#10B981]/50 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
                   >
                     <RefreshCw className={`h-4 w-4 text-[#14B8A6] ${isSyncing ? 'animate-spin' : ''}`} aria-hidden="true" />
                     {isSyncing ? 'Checking...' : 'Check New Emails'}
@@ -184,7 +184,7 @@ export function ConnectMailboxPage({
                     <button
                       type="button"
                       onClick={onStartMonitoring}
-                      className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] bg-white dark:bg-[#09090B] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-[#27272A] px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] bg-white dark:bg-[#09090B] hover:bg-slate-50 dark:hover:border-[#10B981]/50 transition-colors whitespace-nowrap shrink-0"
                     >
                       <Play className="h-4 w-4 text-[#14B8A6]" aria-hidden="true" />
                       Resume Auto-Check
@@ -218,7 +218,7 @@ export function ConnectMailboxPage({
                   <button
                     type="button"
                     onClick={() => onNavigate('email-scanner', { tab: 'gmail' })}
-                    className="font-medium text-[#8B5CF6] hover:underline"
+                    className="font-medium text-emerald-700 dark:text-[#34D399] hover:underline"
                   >
                     Browse Emails
                   </button>
@@ -267,7 +267,7 @@ export function ConnectMailboxPage({
                     onClick={() => onChangeSensitivity(level)}
                     className={`rounded-md py-1.5 text-xs font-medium transition-colors ${
                       sensitivity === level
-                        ? 'bg-white dark:bg-[#8B5CF6] text-slate-900 dark:text-[#FAFAFA] shadow-xs dark:shadow-none'
+                        ? 'bg-white dark:bg-[#10B981] text-slate-900 dark:text-[#09090B] font-semibold shadow-xs dark:shadow-none'
                         : 'text-slate-600 dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-[#FAFAFA]'
                     }`}
                   >
@@ -302,7 +302,7 @@ export function ConnectMailboxPage({
                 aria-label="Toggle automatic new email checks"
                 onClick={() => onChangeAutoScan(!autoScan)}
                 className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                  autoScan ? 'bg-[#8B5CF6]' : 'bg-slate-300 dark:bg-[#27272A]'
+                  autoScan ? 'bg-[#10B981]' : 'bg-slate-300 dark:bg-[#27272A]'
                 }`}
               >
                 <span

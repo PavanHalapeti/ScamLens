@@ -115,7 +115,7 @@ export function EmailScannerPage({
             onClick={() => setActiveTab('gmail')}
             className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'gmail'
-                ? 'bg-white dark:bg-[#8B5CF6] text-slate-900 dark:text-[#FAFAFA] shadow-xs dark:shadow-none'
+                ? 'bg-white dark:bg-[#10B981] text-slate-900 dark:text-[#09090B] font-semibold shadow-xs dark:shadow-none'
                 : 'text-slate-600 dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-[#FAFAFA]'
             }`}
           >
@@ -126,7 +126,7 @@ export function EmailScannerPage({
             onClick={() => setActiveTab('session')}
             className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors tabular-nums whitespace-nowrap shrink-0 ${
               activeTab === 'session'
-                ? 'bg-white dark:bg-[#8B5CF6] text-slate-900 dark:text-[#FAFAFA] shadow-xs dark:shadow-none'
+                ? 'bg-white dark:bg-[#10B981] text-slate-900 dark:text-[#09090B] font-semibold shadow-xs dark:shadow-none'
                 : 'text-slate-600 dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-[#FAFAFA]'
             }`}
           >
@@ -137,7 +137,7 @@ export function EmailScannerPage({
             onClick={() => setActiveTab('raw')}
             className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'raw'
-                ? 'bg-white dark:bg-[#8B5CF6] text-slate-900 dark:text-[#FAFAFA] shadow-xs dark:shadow-none'
+                ? 'bg-white dark:bg-[#10B981] text-slate-900 dark:text-[#09090B] font-semibold shadow-xs dark:shadow-none'
                 : 'text-slate-600 dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-[#FAFAFA]'
             }`}
           >
@@ -149,7 +149,7 @@ export function EmailScannerPage({
               onClick={() => setActiveTab('campaigns')}
               className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors tabular-nums whitespace-nowrap shrink-0 ${
                 activeTab === 'campaigns'
-                  ? 'bg-white dark:bg-[#8B5CF6] text-slate-900 dark:text-[#FAFAFA] shadow-xs dark:shadow-none'
+                  ? 'bg-white dark:bg-[#10B981] text-slate-900 dark:text-[#09090B] font-semibold shadow-xs dark:shadow-none'
                   : 'text-slate-600 dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-[#FAFAFA]'
               }`}
             >
@@ -174,7 +174,7 @@ export function EmailScannerPage({
               <button
                 type="button"
                 onClick={() => onNavigate('connect-mailbox')}
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#8B5CF6] px-4 py-2 text-sm font-medium text-[#FAFAFA] hover:bg-[#7C3AED] transition-colors"
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#10B981] px-4 py-2 text-sm font-semibold text-[#09090B] hover:bg-[#34D399] transition-colors"
               >
                 <MailPlus className="h-4 w-4" aria-hidden="true" />
                 Connect Gmail
@@ -217,7 +217,7 @@ export function EmailScannerPage({
                   <button
                     type="submit"
                     disabled={isLoadingGmail}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 disabled:opacity-50 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#10B981]/50 disabled:opacity-50 whitespace-nowrap"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 text-[#14B8A6] ${isLoadingGmail ? 'animate-spin' : ''}`} aria-hidden="true" />
                     {isLoadingGmail ? 'Loading...' : 'Refresh'}
@@ -238,7 +238,7 @@ export function EmailScannerPage({
                       type="button"
                       onClick={() => onScanAllEmails({ folder: gmailFolder, q: gmailQuery })}
                       disabled={Boolean(batchProgress)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#8B5CF6] px-4 py-2 text-xs font-semibold text-[#FAFAFA] hover:bg-[#7C3AED] disabled:opacity-50 whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-4 py-2 text-xs font-semibold text-[#09090B] hover:bg-[#34D399] disabled:opacity-50 whitespace-nowrap"
                     >
                       <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                       Scan All Emails
@@ -271,7 +271,7 @@ export function EmailScannerPage({
                   <button
                     type="button"
                     onClick={() => onLoadGmailEmails({ q: gmailQuery, folder: gmailFolder })}
-                    className="rounded-lg border border-slate-200 dark:border-[#27272A] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50"
+                    className="rounded-lg border border-slate-200 dark:border-[#27272A] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#10B981]/50"
                   >
                     Load Recent Emails
                   </button>
@@ -338,7 +338,7 @@ export function EmailScannerPage({
                                   <button
                                     type="button"
                                     onClick={() => onSelectReport(rep)}
-                                    className="text-xs font-semibold text-[#8B5CF6] hover:underline"
+                                    className="text-xs font-semibold text-emerald-700 dark:text-[#34D399] hover:underline"
                                   >
                                     View Report
                                   </button>
@@ -347,7 +347,7 @@ export function EmailScannerPage({
                                     type="button"
                                     disabled={isScanningThis}
                                     onClick={() => onScanGmailEmail(m.message_id)}
-                                    className="rounded-md bg-[#8B5CF6] px-3 py-1.5 text-xs font-semibold text-[#FAFAFA] hover:bg-[#7C3AED] disabled:opacity-50"
+                                    className="rounded-md bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#09090B] hover:bg-[#34D399] disabled:opacity-50"
                                   >
                                     {isScanningThis ? 'Checking...' : 'Check'}
                                   </button>
@@ -372,7 +372,7 @@ export function EmailScannerPage({
                             pageToken: gmailNextPageToken,
                           })
                         }
-                        className="text-xs font-semibold text-[#8B5CF6] hover:underline disabled:opacity-50"
+                        className="text-xs font-semibold text-emerald-700 dark:text-[#34D399] hover:underline disabled:opacity-50"
                       >
                         {isLoadingGmail ? 'Loading...' : 'Load More Emails'}
                       </button>
@@ -500,7 +500,7 @@ export function EmailScannerPage({
                             <button
                               type="button"
                               onClick={() => onSelectReport(r)}
-                              className="text-xs font-semibold text-[#8B5CF6] hover:underline"
+                              className="text-xs font-semibold text-emerald-700 dark:text-[#34D399] hover:underline"
                             >
                               View Report
                             </button>
@@ -553,7 +553,7 @@ export function EmailScannerPage({
             <button
               type="button"
               onClick={() => setRawText(SAMPLE_PHISHING_EML)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#10B981]/50 transition-colors"
             >
               <FileText className="h-3.5 w-3.5 text-[#14B8A6]" aria-hidden="true" />
               Try Sample Email
@@ -583,14 +583,14 @@ export function EmailScannerPage({
                   setRawText('');
                   setRawError(null);
                 }}
-                className="rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#8B5CF6]/50 transition-colors"
+                className="rounded-lg border border-slate-200 dark:border-[#27272A] bg-white dark:bg-[#09090B] px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#FAFAFA] hover:bg-slate-50 dark:hover:border-[#10B981]/50 transition-colors"
               >
                 Clear
               </button>
               <button
                 type="submit"
                 disabled={isScanningRaw}
-                className="rounded-lg bg-[#8B5CF6] px-5 py-2 text-sm font-semibold text-[#FAFAFA] hover:bg-[#7C3AED] disabled:opacity-50 transition-colors"
+                className="rounded-lg bg-[#10B981] px-5 py-2 text-sm font-semibold text-[#09090B] hover:bg-[#34D399] disabled:opacity-50 transition-colors"
               >
                 {isScanningRaw ? 'Checking...' : 'Check Email'}
               </button>
@@ -659,7 +659,7 @@ export function EmailScannerPage({
                                   <button
                                     type="button"
                                     onClick={() => onSelectReport(fullReport)}
-                                    className="font-semibold text-[#8B5CF6] hover:underline"
+                                    className="font-semibold text-emerald-700 dark:text-[#34D399] hover:underline"
                                   >
                                     View Report
                                   </button>
